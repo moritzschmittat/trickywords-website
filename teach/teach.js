@@ -307,6 +307,7 @@ const state = {
   lists: [],
   listId: null,
   sets: [],
+  tab: 'lists', // 'lists' or 'school' on the overview
   editing: null, // id of the set being edited
   adding: 'week', // 'week' or 'term'
   sentTo: null, // email a code was sent to
@@ -526,7 +527,7 @@ function renderSetup() {
           submit(problem, async () => {
             const school = await api.createSchool(value);
             state.schoolId = school.id;
-            state.note = 'Your school is set up. Add your first list, then add your colleagues under Staff.';
+            state.note = 'Your school is set up. Add your first list, then add your colleagues under School settings.';
           });
         },
       },
@@ -534,7 +535,7 @@ function renderSetup() {
       name,
       problem,
       h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit' }, 'Set up school')),
-      h('p', { class: 'small muted' }, `Has a colleague already set your school up? Ask them to add ${state.email} under Staff, then sign in again. Free for your first term.`),
+      h('p', { class: 'small muted' }, `Has a colleague already set your school up? Ask them to add ${state.email} under School settings, then sign in again. Free for your first term.`),
     ),
   );
 }
@@ -607,8 +608,6 @@ function staffCard(school) {
 
 function renderLists() {
   const school = state.schools.find((s) => s.id === state.schoolId);
-  const name = h('input', { type: 'text', id: 'list-name', maxlength: '60', placeholder: 'For example: Year 3 Oak', required: true });
-  const problem = problemSlot();
   show(
     preview(),
     state.schools.length > 1
@@ -628,17 +627,34 @@ function renderLists() {
       { class: 'small muted' },
       `Signed in as ${state.email}. `,
       h('button', { class: 'link', onclick: () => act(() => api.signOut(), refresh) }, 'Sign out'),
-      ' · ',
-      h('button', {
-        class: 'link',
-        onclick: () => {
-          const next = window.prompt('Name of the school', school.name);
-          if (next && next.trim() && next.trim() !== school.name) act(() => api.renameSchool(school.id, next.trim().slice(0, 80)), refresh);
-        },
-      }, 'Rename school'),
+    ),
+    h(
+      'div',
+      { class: 'main-tabs', role: 'tablist' },
+      [['lists', 'Word lists'], ['school', 'School settings']].map(([key, label]) =>
+        h('button', {
+          class: 'main-tab',
+          role: 'tab',
+          'aria-selected': String(state.tab === key),
+          onclick: () => {
+            state.tab = key;
+            state.note = null;
+            state.problem = null;
+            render();
+          },
+        }, label),
+      ),
     ),
     noteBox(),
     problemBox(),
+    ...(state.tab === 'school' ? schoolTab(school) : listsTab(school)),
+  );
+}
+
+function listsTab(school) {
+  const name = h('input', { type: 'text', id: 'list-name', maxlength: '60', placeholder: 'For example: Year 3 Oak', required: true });
+  const problem = problemSlot();
+  return [
     h('h2', {}, 'Spelling lists'),
     state.lists.length === 0
       ? h('p', { class: 'muted' }, 'Start with one list per class. Parents subscribe to a list with its code.')
@@ -678,32 +694,65 @@ function renderLists() {
       problem,
       h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit' }, 'Create list')),
     ),
+  ];
+}
+
+function schoolTab(school) {
+  const name = h('input', { type: 'text', id: 'school-name', maxlength: '80', value: school.name, required: true });
+  const problem = problemSlot();
+  return [
+    h(
+      'form',
+      {
+        class: 'card',
+        onsubmit: (e) => {
+          e.preventDefault();
+          const value = name.value.trim().slice(0, 80);
+          if (!value) return;
+          submit(problem, async () => {
+            if (value === school.name) return 'That is already the name.';
+            await api.renameSchool(school.id, value);
+            state.note = 'School name saved.';
+          });
+        },
+      },
+      h('h2', {}, 'School name'),
+      h('label', { for: 'school-name' }, 'Name'),
+      name,
+      problem,
+      h('div', { class: 'row' }, h('button', { class: 'btn quiet', type: 'submit' }, 'Save name')),
+    ),
     staffCard(school),
     h(
-      'p',
-      { class: 'small muted' },
-      'Finished with Tricky Words? ',
+      'div',
+      { class: 'card' },
+      h('h2', {}, 'Your account'),
       h(
-        'button',
-        {
-          class: 'link danger',
-          onclick: () => {
-            const alone = state.staff.members.length <= 1;
-            const warning = school.mine && alone
-              ? `Delete your account and ${school.name} with all its lists? Parents will stop receiving new words. This cannot be undone.`
-              : 'Delete your account? The school and its lists stay for your colleagues.';
-            if (window.confirm(warning)) {
-              act(async () => {
-                await api.deleteAccount();
-                state.note = null;
-              }, refresh);
-            }
+        'p',
+        { class: 'small muted' },
+        'Finished with Tricky Words? ',
+        h(
+          'button',
+          {
+            class: 'link danger',
+            onclick: () => {
+              const alone = state.staff.members.length <= 1;
+              const warning = school.mine && alone
+                ? `Delete your account and ${school.name} with all its lists? Parents will stop receiving new words. This cannot be undone.`
+                : 'Delete your account? The school and its lists stay for your colleagues.';
+              if (window.confirm(warning)) {
+                act(async () => {
+                  await api.deleteAccount();
+                  state.note = null;
+                }, refresh);
+              }
+            },
           },
-        },
-        'Delete my account',
+          'Delete my account',
+        ),
       ),
     ),
-  );
+  ];
 }
 
 function qrFor(text) {
