@@ -320,7 +320,6 @@ function show(...children) {
   app.replaceChildren(...children.flat().filter(Boolean));
 }
 
-const preview = () => h('span', { class: 'preview' }, 'Preview: parents can add a school list from app version 2.1');
 const problemBox = () => (state.problem ? h('p', { class: 'problem', role: 'alert' }, state.problem) : null);
 const noteBox = () => (state.note ? h('p', { class: 'done-note' }, state.note) : null);
 
@@ -395,7 +394,6 @@ function renderSignIn() {
   const email = h('input', { type: 'email', id: 'email', autocomplete: 'email', required: true, placeholder: 'you@yourschool.sch.uk' });
   const problem = problemSlot();
   show(
-    preview(),
     h('h1', {}, 'Weekly spellings, set once'),
     h('p', { class: 'lead' }, 'Type in your class’s spelling words for the week, or for the whole term. Parents get them in the Tricky Words app on the day you choose, with no printouts to lose.'),
     h(
@@ -426,7 +424,6 @@ function renderCode() {
   const code = h('input', { type: 'text', id: 'otp', class: 'code-input', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '8', placeholder: '000000' });
   const problem = problemSlot();
   show(
-    preview(),
     h('h1', {}, 'Check your inbox'),
     h('p', { class: 'lead' }, 'We sent an email to ', h('strong', {}, state.sentTo), '. Open the link in it, or type the code from the email here.'),
     h(
@@ -461,7 +458,6 @@ function renderCode() {
  */
 function renderConfirm(tokenHash, type) {
   show(
-    preview(),
     h('h1', {}, 'Almost there'),
     h(
       'div',
@@ -494,7 +490,7 @@ function renderConfirm(tokenHash, type) {
 function accountLine() {
   return h(
     'p',
-    { class: 'small muted' },
+    { class: 'small muted signed-in' },
     `Signed in as ${state.email}. `,
     h('button', { class: 'link', onclick: () => act(() => api.signOut(), refresh) }, 'Sign out'),
   );
@@ -512,9 +508,7 @@ function renderSetup() {
   const name = h('input', { type: 'text', id: 'school-name', maxlength: '80', placeholder: 'For example: Oakfield Primary School', required: true });
   const problem = problemSlot();
   show(
-    preview(),
     h('h1', {}, 'Set up your school'),
-    accountLine(),
     h('p', { class: 'lead' }, 'One shared space for the whole school. Everyone you add sees the same lists and can change them.'),
     h(
       'form',
@@ -537,6 +531,7 @@ function renderSetup() {
       h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit' }, 'Set up school')),
       h('p', { class: 'small muted' }, `Has a colleague already set your school up? Ask them to add ${state.email} under School settings, then sign in again. Free for your first term.`),
     ),
+    accountLine(),
   );
 }
 
@@ -609,7 +604,6 @@ function staffCard(school) {
 function renderLists() {
   const school = state.schools.find((s) => s.id === state.schoolId);
   show(
-    preview(),
     state.schools.length > 1
       ? h(
           'p',
@@ -622,12 +616,6 @@ function renderLists() {
         )
       : null,
     h('h1', {}, school.name),
-    h(
-      'p',
-      { class: 'small muted' },
-      `Signed in as ${state.email}. `,
-      h('button', { class: 'link', onclick: () => act(() => api.signOut(), refresh) }, 'Sign out'),
-    ),
     h(
       'div',
       { class: 'main-tabs', role: 'tablist' },
@@ -648,6 +636,7 @@ function renderLists() {
     noteBox(),
     problemBox(),
     ...(state.tab === 'school' ? schoolTab(school) : listsTab(school)),
+    accountLine(),
   );
 }
 
@@ -774,7 +763,6 @@ function renderList(list) {
 
   show(
     h('p', { class: 'crumb' }, h('button', { class: 'link', onclick: () => act(async () => { state.listId = null; }, refresh) }, `← ${state.schools.find((sc) => sc.id === state.schoolId)?.name ?? 'All lists'}`)),
-    h('span', { class: 'preview' }, 'Preview: please wait before handing the code out. Parents need app version 2.1.'),
     h('h1', {}, list.name),
     noteBox(),
     problemBox(),

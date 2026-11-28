@@ -1,7 +1,6 @@
 [hidden] { display: none !important; }
 
 .teach { max-width: 820px; }
-.teach .preview { display: inline-block; background: var(--pencil); color: var(--ink); font-weight: 600; font-size: 15px; padding: 4px 12px; border-radius: 999px; border: 2px solid var(--navy); margin-bottom: 14px; }
 .teach .crumb { font-size: 16px; font-weight: 600; }
 .teach .muted { color: var(--muted); }
 .teach .small { font-size: 16px; }
@@ -111,3 +110,4 @@
 .teach .main-tabs { display: flex; gap: 4px; margin-top: 18px; border-bottom: 3px solid var(--rule); }
 .teach .main-tab { background: none; border: 0; border-bottom: 4px solid transparent; margin-bottom: -3px; padding: 10px 18px; min-height: 44px; font-weight: 700; font-size: 18px; color: var(--muted); }
 .teach .main-tab[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--navy); }
+.teach .signed-in { margin-top: 28px; padding-top: 16px; border-top: 2px solid var(--rule); }
