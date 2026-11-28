@@ -174,6 +174,10 @@ function realBackend() {
     async deleteList(id) {
       ok(await sb.from('word_lists').delete().eq('id', id));
     },
+    async latest(listIds) {
+      if (listIds.length === 0) return [];
+      return ok(await sb.from('word_sets').select('list_id, title, release_date').in('list_id', listIds).order('release_date'));
+    },
     async sets(listId) {
       return ok(
         await sb
@@ -279,6 +283,9 @@ function demoBackend() {
     async deleteList(listId) {
       lists.splice(lists.findIndex((l) => l.id === listId), 1);
     },
+    async latest(listIds) {
+      return sets.filter((s) => listIds.includes(s.list_id)).sort((a, b) => a.release_date.localeCompare(b.release_date));
+    },
     async sets(listId) {
       return sets.filter((s) => s.list_id === listId).sort((a, b) => a.release_date.localeCompare(b.release_date) || a.created_at.localeCompare(b.created_at));
     },
@@ -307,7 +314,9 @@ const state = {
   lists: [],
   listId: null,
   sets: [],
+  latest: [], // every list's sets (title and date only), for the overview
   tab: 'lists', // 'lists' or 'school' on the overview
+  newList: false, // the New list form is open
   editing: null, // id of the set being edited
   adding: 'week', // 'week' or 'term'
   sentTo: null, // email a code was sent to
@@ -376,6 +385,8 @@ async function refresh() {
   }
   [state.lists, state.staff] = await Promise.all([api.lists(state.schoolId), api.staff(state.schoolId)]);
   if (state.listId && !state.lists.some((l) => l.id === state.listId)) state.listId = null;
+  // The overview's "Latest words" column is a nicety: if it cannot be read, the page still works.
+  state.latest = state.listId ? [] : await api.latest(state.lists.map((l) => l.id)).catch(() => null);
   state.sets = state.listId ? await api.sets(state.listId) : [];
 }
 
@@ -399,7 +410,7 @@ function renderSignIn() {
     h(
       'form',
       {
-        class: 'card',
+        class: 'panel pad',
         onsubmit: (e) => {
           e.preventDefault();
           const address = email.value.trim();
@@ -429,7 +440,7 @@ function renderCode() {
     h(
       'form',
       {
-        class: 'card',
+        class: 'panel pad',
         onsubmit: (e) => {
           e.preventDefault();
           const token = code.value.replace(/\D/g, '');
@@ -461,7 +472,7 @@ function renderConfirm(tokenHash, type) {
     h('h1', {}, 'Almost there'),
     h(
       'div',
-      { class: 'card' },
+      { class: 'panel pad' },
       h('p', {}, 'Tap the button to finish signing in to Tricky Words for teachers.'),
       problemBox(),
       h(
@@ -513,7 +524,7 @@ function renderSetup() {
     h(
       'form',
       {
-        class: 'card',
+        class: 'panel pad',
         onsubmit: (e) => {
           e.preventDefault();
           const value = name.value.trim();
@@ -541,17 +552,16 @@ function staffCard(school) {
   const { members, owner } = state.staff;
   return h(
     'div',
-    { class: 'card' },
-    h('h2', {}, `Staff (${members.length})`),
-    h('p', { class: 'small muted' }, 'Everyone here signs in with their own email address, sees the same lists and can change everything.'),
+    { class: 'staff-block' },
     h(
       'ul',
-      { class: 'staff' },
+      { class: 'panel staff' },
       members.map((member) =>
         h(
           'li',
           {},
-          h('span', { class: 'who' }, member, member === state.email ? h('span', { class: 'tag' }, 'you') : null, member === owner ? h('span', { class: 'tag later' }, 'owner') : null),
+          h('span', { class: 'who' }, member, member === state.email ? h('span', { class: 'muted' }, ' (you)') : null),
+          h('span', { class: 'role' }, member === owner ? 'Owner' : 'Staff'),
           member === owner
             ? null
             : h(
@@ -594,9 +604,8 @@ function staffCard(school) {
         },
       },
       h('label', { for: 'invite' }, 'Add a colleague'),
-      email,
+      h('div', { class: 'inline' }, email, h('button', { class: 'btn quiet', type: 'submit' }, 'Add to staff')),
       problem,
-      h('div', { class: 'row' }, h('button', { class: 'btn quiet', type: 'submit' }, 'Add to staff')),
     ),
   );
 }
@@ -615,7 +624,14 @@ function renderLists() {
           ),
         )
       : null,
-    h('h1', {}, school.name),
+    h(
+      'div',
+      { class: 'page-head' },
+      h('h1', {}, school.name),
+      state.tab === 'lists' && state.lists.length > 0 && !state.newList
+        ? h('button', { class: 'btn', onclick: () => { state.newList = true; state.problem = null; render(); document.getElementById('list-name')?.focus(); } }, 'New list')
+        : null,
+    ),
     h(
       'div',
       { class: 'main-tabs', role: 'tablist' },
@@ -640,104 +656,131 @@ function renderLists() {
   );
 }
 
+/** What the overview says about a list's words: the next set to go out, else the last one sent. */
+function latestWords(listId) {
+  if (!state.latest) return h('span', { class: 'muted' }, 'Open to see');
+  const mine = state.latest.filter((s) => s.list_id === listId);
+  if (mine.length === 0) return h('span', { class: 'muted' }, 'No words yet');
+  const todayIso = today();
+  const next = mine.find((s) => s.release_date > todayIso);
+  const shown = next ?? mine[mine.length - 1];
+  return `${shown.title || 'Words'}, ${next ? 'goes out' : 'sent'} ${niceDate(shown.release_date)}`;
+}
+
 function listsTab(school) {
   const name = h('input', { type: 'text', id: 'list-name', maxlength: '60', placeholder: 'For example: Year 3 Oak', required: true });
   const problem = problemSlot();
+  const open = (list) => act(async () => { state.listId = list.id; state.editing = null; state.newList = false; }, refresh);
+  const first = state.lists.length === 0;
   return [
-    h('h2', {}, 'Spelling lists'),
-    state.lists.length === 0
-      ? h('p', { class: 'muted' }, 'Start with one list per class. Parents subscribe to a list with its code.')
+    first ? h('p', { class: 'muted' }, 'Start with one list per class. Parents subscribe to a list with its code.') : null,
+    first || state.newList
+      ? h(
+          'form',
+          {
+            class: 'panel pad',
+            onsubmit: (e) => {
+              e.preventDefault();
+              const value = name.value.trim();
+              if (!value) return;
+              submit(problem, async () => {
+                const list = await api.createList(school.id, value);
+                state.listId = list.id;
+                state.newList = false;
+              });
+            },
+          },
+          h('h2', {}, 'New list'),
+          h('label', { for: 'list-name' }, 'Name ', h('span', { class: 'hint' }, 'Parents see this. Please do not use a child’s name.')),
+          name,
+          problem,
+          h(
+            'div',
+            { class: 'row' },
+            h('button', { class: 'btn', type: 'submit' }, 'Create list'),
+            first ? null : h('button', { class: 'btn quiet', type: 'button', onclick: () => { state.newList = false; state.problem = null; render(); } }, 'Cancel'),
+          ),
+        )
+      : null,
+    first
+      ? null
       : h(
-          'ul',
-          { class: 'lists' },
+          'div',
+          { class: 'panel table lists-table', role: 'table', 'aria-label': 'Spelling lists' },
+          h('div', { class: 'thead', role: 'row' }, h('span', { role: 'columnheader' }, 'List'), h('span', { role: 'columnheader' }, 'Code for parents'), h('span', { role: 'columnheader' }, 'Latest words'), h('span', {})),
           state.lists.map((list) =>
             h(
-              'li',
-              {},
-              h(
-                'button',
-                { class: 'list-link', onclick: () => act(async () => { state.listId = list.id; state.editing = null; }, refresh) },
-                h('span', {}, h('strong', {}, list.name)),
-                h('span', { class: 'code' }, showCode(list.code)),
-              ),
+              'div',
+              { class: 'trow', role: 'row' },
+              h('span', { role: 'cell' }, h('button', { class: 'name-link', onclick: () => open(list) }, list.name)),
+              h('span', { role: 'cell', class: 'code', 'data-label': 'Code' }, showCode(list.code)),
+              h('span', { role: 'cell', 'data-label': 'Latest words' }, latestWords(list.id)),
+              h('span', { role: 'cell', class: 'end' }, h('button', { class: 'link', 'aria-label': `Open ${list.name}`, onclick: () => open(list) }, 'Open')),
             ),
           ),
         ),
-    h(
-      'form',
-      {
-        class: 'card',
-        onsubmit: (e) => {
-          e.preventDefault();
-          const value = name.value.trim();
-          if (!value) return;
-          submit(problem, async () => {
-            const list = await api.createList(school.id, value);
-            state.listId = list.id;
-          });
-        },
-      },
-      h('h2', {}, 'New list'),
-      h('label', { for: 'list-name' }, 'Name ', h('span', { class: 'hint' }, 'Parents see this. Please do not use a child’s name.')),
-      name,
-      problem,
-      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit' }, 'Create list')),
-    ),
   ];
 }
 
+/** One row of School settings: what it is on the left, the control on the right. */
+function setting(title, about, ...controls) {
+  return h('section', { class: 'setting' }, h('div', {}, h('h2', {}, title), about ? h('p', { class: 'small muted' }, about) : null), h('div', { class: 'setting-body' }, controls));
+}
+
 function schoolTab(school) {
-  const name = h('input', { type: 'text', id: 'school-name', maxlength: '80', value: school.name, required: true });
+  const name = h('input', { type: 'text', id: 'school-name', maxlength: '80', value: school.name, required: true, 'aria-label': 'School name' });
   const problem = problemSlot();
   return [
     h(
-      'form',
-      {
-        class: 'card',
-        onsubmit: (e) => {
-          e.preventDefault();
-          const value = name.value.trim().slice(0, 80);
-          if (!value) return;
-          submit(problem, async () => {
-            if (value === school.name) return 'That is already the name.';
-            await api.renameSchool(school.id, value);
-            state.note = 'School name saved.';
-          });
-        },
-      },
-      h('h2', {}, 'School name'),
-      h('label', { for: 'school-name' }, 'Name'),
-      name,
-      problem,
-      h('div', { class: 'row' }, h('button', { class: 'btn quiet', type: 'submit' }, 'Save name')),
-    ),
-    staffCard(school),
-    h(
       'div',
-      { class: 'card' },
-      h('h2', {}, 'Your account'),
-      h(
-        'p',
-        { class: 'small muted' },
-        'Finished with Tricky Words? ',
+      { class: 'settings' },
+      setting(
+        'School name',
+        'Shown to staff here. Parents see the list names.',
         h(
-          'button',
+          'form',
           {
-            class: 'link danger',
-            onclick: () => {
-              const alone = state.staff.members.length <= 1;
-              const warning = school.mine && alone
-                ? `Delete your account and ${school.name} with all its lists? Parents will stop receiving new words. This cannot be undone.`
-                : 'Delete your account? The school and its lists stay for your colleagues.';
-              if (window.confirm(warning)) {
-                act(async () => {
-                  await api.deleteAccount();
-                  state.note = null;
-                }, refresh);
-              }
+            onsubmit: (e) => {
+              e.preventDefault();
+              const value = name.value.trim().slice(0, 80);
+              if (!value) return;
+              submit(problem, async () => {
+                if (value === school.name) return 'That is already the name.';
+                await api.renameSchool(school.id, value);
+                state.note = 'School name saved.';
+              });
             },
           },
-          'Delete my account',
+          h('div', { class: 'inline' }, name, h('button', { class: 'btn quiet', type: 'submit' }, 'Save')),
+          problem,
+        ),
+      ),
+      setting(`Staff (${state.staff.members.length})`, 'Everyone signs in with their own email address, sees the same lists and can change everything.', staffCard(school)),
+      setting(
+        'Your account',
+        'The school and its lists stay for your colleagues.',
+        h(
+          'p',
+          {},
+          h(
+            'button',
+            {
+              class: 'link danger',
+              onclick: () => {
+                const alone = state.staff.members.length <= 1;
+                const warning = school.mine && alone
+                  ? `Delete your account and ${school.name} with all its lists? Parents will stop receiving new words. This cannot be undone.`
+                  : 'Delete your account? The school and its lists stay for your colleagues.';
+                if (window.confirm(warning)) {
+                  act(async () => {
+                    await api.deleteAccount();
+                    state.note = null;
+                  }, refresh);
+                }
+              },
+            },
+            'Delete my account',
+          ),
         ),
       ),
     ),
@@ -761,65 +804,56 @@ function renderList(list) {
   const suggested = nextMonday(lastDate < todayIso ? addDays(todayIso, -1) : lastDate);
   const link = PARENT_URL + list.code;
 
+  const rename = () => {
+    const next = window.prompt('Name of this list', list.name);
+    if (next && next.trim() && next.trim() !== list.name) act(() => api.renameList(list.id, next.trim().slice(0, 60)), refresh);
+  };
+  const remove = () => {
+    if (window.confirm(`Delete "${list.name}" and all its words? Parents will stop receiving new words. This cannot be undone.`)) {
+      act(async () => {
+        await api.deleteList(list.id);
+        state.listId = null;
+      }, refresh);
+    }
+  };
+  const newestFirst = [...waiting].reverse().concat([...sent].reverse());
+
   show(
-    h('p', { class: 'crumb' }, h('button', { class: 'link', onclick: () => act(async () => { state.listId = null; }, refresh) }, `← ${state.schools.find((sc) => sc.id === state.schoolId)?.name ?? 'All lists'}`)),
-    h('h1', {}, list.name),
+    h('p', { class: 'crumb' }, h('button', { class: 'link', onclick: () => act(async () => { state.listId = null; }, refresh) }, 'Word lists'), ' / ', list.name),
+    h(
+      'div',
+      { class: 'page-head' },
+      h('h1', {}, list.name),
+      h('span', { class: 'head-links' }, h('button', { class: 'link', onclick: rename }, 'Rename'), h('button', { class: 'link danger', onclick: remove }, 'Delete list')),
+    ),
     noteBox(),
     problemBox(),
     h(
       'div',
-      { class: 'card handout' },
+      { class: 'columns' },
       h(
         'div',
-        {},
+        { class: 'main-col' },
+        state.sets.length
+          ? h(
+              'div',
+              { class: 'panel table weeks-table' },
+              h('div', { class: 'thead' }, h('span', {}, 'Week'), h('span', {}, 'Goes out'), h('span', {}, 'Words'), h('span', {}, 'Status')),
+              newestFirst.map((s) => setCard(s, s.release_date <= todayIso)),
+            )
+          : h('p', { class: 'muted' }, 'No words yet. Add the first week below.'),
+        addForm(list, suggested),
+      ),
+      h(
+        'aside',
+        { class: 'panel pad handout' },
         h('h2', {}, 'Code for parents'),
         h('p', { class: 'bigcode' }, showCode(list.code)),
+        qrFor(link),
         h('p', { class: 'small muted' }, 'Hand this out once. Parents type it into the Tricky Words app, or scan the QR code, and receive every set on its date. It is one way: you cannot see who uses the list, and nothing is sent back.'),
-        h(
-          'div',
-          { class: 'row' },
-          h('button', { class: 'btn quiet', onclick: () => printNode('note', parentNote(list)) }, 'Print a note for parents'),
-          h('button', {
-            class: 'link',
-            onclick: () => {
-              const next = window.prompt('Name of this list', list.name);
-              if (next && next.trim() && next.trim() !== list.name) act(() => api.renameList(list.id, next.trim().slice(0, 60)), refresh);
-            },
-          }, 'Rename'),
-          h('button', {
-            class: 'link danger',
-            onclick: () => {
-              if (window.confirm(`Delete "${list.name}" and all its words? Parents will stop receiving new words. This cannot be undone.`)) {
-                act(async () => {
-                  await api.deleteList(list.id);
-                  state.listId = null;
-                }, refresh);
-              }
-            },
-          }, 'Delete list'),
-        ),
+        h('button', { class: 'btn quiet', onclick: () => printNode('note', parentNote(list)) }, 'Print a note for parents'),
       ),
-      qrFor(link),
     ),
-
-    addForm(list, suggested),
-
-    state.sets.length
-      ? h('div', { class: 'row' }, h('button', {
-          class: 'btn quiet',
-          type: 'button',
-          onclick: () => {
-            const form = document.getElementById('add-words');
-            if (!form) return;
-            form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            form.querySelector('textarea')?.focus({ preventScroll: true });
-          },
-        }, '+ Add another week'))
-      : null,
-    h('h2', {}, waiting.length ? `Scheduled (${waiting.length})` : 'Scheduled'),
-    waiting.length ? h('ul', { class: 'sets' }, waiting.map((s) => setCard(s, false))) : h('p', { class: 'muted' }, 'Nothing waiting to go out.'),
-    h('h2', {}, sent.length ? `With parents (${sent.length})` : 'With parents'),
-    sent.length ? h('ul', { class: 'sets' }, [...sent].reverse().map((s) => setCard(s, true))) : h('p', { class: 'muted' }, 'Nothing has gone out yet.'),
   );
 }
 
@@ -874,33 +908,32 @@ function weekSlips(list, set) {
 const currentList = () => state.lists.find((l) => l.id === state.listId);
 
 function setCard(set, isSent) {
-  if (state.editing === set.id) return h('li', { class: 'set' }, editForm(set));
+  if (state.editing === set.id) return h('div', { class: 'trow editing' }, editForm(set));
   return h(
-    'li',
-    { class: isSent ? 'set' : 'set waiting' },
+    'div',
+    { class: 'trow' },
+    h('span', { class: 'week' }, set.title || 'Words'),
+    h('span', { 'data-label': 'Goes out' }, niceDate(set.release_date), set.test_date ? h('span', { class: 'sub' }, `Test ${niceDate(set.test_date)}`) : null),
     h(
-      'div',
-      { class: 'set-head' },
-      h('strong', {}, set.title || 'Words'),
-      h('span', { class: isSent ? 'tag' : 'tag later' }, isSent ? `Went out ${niceDate(set.release_date)}` : `Goes out ${niceDate(set.release_date)}`),
-      set.test_date ? h('span', { class: 'small muted' }, `Test ${niceDate(set.test_date)}`) : null,
-      h('span', { class: 'small muted' }, `${set.words.length} ${set.words.length === 1 ? 'word' : 'words'}`),
+      'span',
+      { class: 'words-cell' },
+      h('span', { class: 'words' }, set.words.join(', ')),
+      h(
+        'span',
+        { class: 'set-actions' },
+        h('button', { class: 'link', onclick: () => { state.editing = set.id; state.problem = null; render(); } }, 'Edit'),
+        h('button', { class: 'link', onclick: () => printNode('sheet', weekSheet(currentList(), set)) }, 'Print sheet'),
+        h('button', { class: 'link', onclick: () => printNode('slips', weekSlips(currentList(), set)) }, 'Print slips'),
+        h('button', {
+          class: 'link danger',
+          onclick: () => {
+            const warning = isSent ? 'Parents who already have these words keep them. ' : '';
+            if (window.confirm(`Delete "${set.title || 'this set'}"? ${warning}This cannot be undone.`)) act(() => api.deleteSet(set.id), refresh);
+          },
+        }, 'Delete'),
+      ),
     ),
-    h('div', { class: 'words' }, set.words.map((w) => h('span', {}, w))),
-    h(
-      'div',
-      { class: 'set-actions' },
-      h('button', { class: 'link', onclick: () => { state.editing = set.id; state.problem = null; render(); } }, 'Edit'),
-      h('button', { class: 'link', onclick: () => printNode('sheet', weekSheet(currentList(), set)) }, 'Print sheet'),
-      h('button', { class: 'link', onclick: () => printNode('slips', weekSlips(currentList(), set)) }, 'Print slips for books'),
-      h('button', {
-        class: 'link danger',
-        onclick: () => {
-          const warning = isSent ? 'Parents who already have these words keep them. ' : '';
-          if (window.confirm(`Delete "${set.title || 'this set'}"? ${warning}This cannot be undone.`)) act(() => api.deleteSet(set.id), refresh);
-        },
-      }, 'Delete'),
-    ),
+    h('span', {}, h('span', { class: isSent ? 'chip sent' : 'chip' }, isSent ? 'Sent' : 'Scheduled')),
   );
 }
 
@@ -987,7 +1020,7 @@ function addForm(list, suggested) {
   return h(
     'form',
     {
-      class: 'card',
+      class: 'panel pad',
       id: 'add-words',
       onsubmit: (e) => {
         e.preventDefault();
@@ -1001,10 +1034,10 @@ function addForm(list, suggested) {
         });
       },
     },
-    h('h2', {}, state.sets.length === 0 ? 'Add the first week’s words' : `Add the next week’s words (Week ${nextNumber})`),
+    h('h2', {}, state.sets.length === 0 ? 'Add the first week’s words' : `Add Week ${nextNumber}`),
     h('p', { class: 'small muted' }, state.sets.length === 0
       ? 'Each week is its own set of words with its own date. Save this one and the form is ready for the week after.'
-      : `You have ${state.sets.length} ${state.sets.length === 1 ? 'week' : 'weeks'} so far, listed below. Fill this in again for each new week.`),
+      : `You have ${state.sets.length} ${state.sets.length === 1 ? 'week' : 'weeks'} so far, listed above. Fill this in again for each new week.`),
     h(
       'div',
       { class: 'tabs', role: 'tablist' },
