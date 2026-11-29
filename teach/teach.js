@@ -871,7 +871,7 @@ function parentNote(list) {
       h('li', {}, 'Scan the QR code with your phone’s camera, or open Words in the app, choose “Add a school list” and type the code.'),
       h('li', {}, 'Practise a few minutes a day. New words appear on the day they are set.'),
     ),
-    h('p', { class: 'one-way' }, 'One way only: the school sends the words to your phone. It cannot see who uses the app or how your child is doing.'),
+    h('p', { class: 'one-way' }, 'One way only: your phone downloads the words from the school’s list. The school cannot see who uses the app or how your child is doing.'),
     h('p', {}, 'trickywords.uk'),
   ];
 }
