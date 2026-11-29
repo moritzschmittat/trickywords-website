@@ -853,7 +853,7 @@ function renderList(list) {
           ? h(
               'div',
               { class: 'panel table weeks-table' },
-              h('div', { class: 'thead' }, h('span', {}, 'Week'), h('span', {}, 'Goes out'), h('span', {}, 'Words'), h('span', {}, 'Status'), h('span', { class: 'end' }, 'Edit')),
+              h('div', { class: 'thead' }, h('span', {}, 'Week'), h('span', {}, 'Goes out'), h('span', {}, 'Words'), h('span', {}, 'Status'), h('span', {}, 'Edit')),
               newestFirst.map((s) => setCard(s, s.release_date <= todayIso)),
             )
           : h('p', { class: 'muted' }, 'No words yet. Add the first week below.'),
