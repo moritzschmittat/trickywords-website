@@ -309,6 +309,7 @@ const state = {
   latest: [], // every list's sets (title and date only), for the overview
   tab: 'lists', // 'lists' or 'school' on the overview
   newList: false, // the New list form is open
+  newWeek: false, // the form to add a week is open
   editing: null, // id of the set being edited
   sentTo: null, // email a code was sent to
   problem: null,
@@ -668,7 +669,7 @@ function lastPublished(listId) {
 function listsTab(school) {
   const name = h('input', { type: 'text', id: 'list-name', maxlength: '60', placeholder: 'For example: Year 3 Oak', required: true });
   const problem = problemSlot();
-  const open = (list) => act(async () => { state.listId = list.id; state.editing = null; state.newList = false; }, refresh);
+  const open = (list) => act(async () => { state.listId = list.id; state.editing = null; state.newList = false; state.newWeek = false; }, refresh);
   const first = state.lists.length === 0;
   return [
     first ? h('p', { class: 'muted' }, 'Start with one list per class. Parents subscribe to a list with its code.') : null,
@@ -825,7 +826,7 @@ function renderList(list) {
   const newestFirst = [...waiting].reverse().concat([...sent].reverse());
 
   show(
-    h('p', { class: 'crumb' }, h('button', { class: 'link', onclick: () => act(async () => { state.listId = null; }, refresh) }, 'Word lists'), ' / ', list.name),
+    h('p', { class: 'crumb' }, h('button', { class: 'link', onclick: () => act(async () => { state.listId = null; state.newWeek = false; }, refresh) }, 'Word lists'), ' / ', list.name),
     h(
       'div',
       { class: 'page-head' },
@@ -848,7 +849,9 @@ function renderList(list) {
               newestFirst.map((s) => setCard(s, s.release_date <= todayIso)),
             )
           : h('p', { class: 'muted' }, 'No words yet. Add the first week below.'),
-        addForm(list, suggested),
+        state.sets.length === 0 || state.newWeek
+          ? addForm(list, suggested)
+          : h('div', { class: 'row end-row' }, h('button', { class: 'btn', onclick: () => { state.newWeek = true; state.problem = null; render(); document.querySelector('#add-words textarea')?.focus(); } }, 'New week')),
       ),
       h(
         'aside',
@@ -1006,6 +1009,7 @@ function addForm(list, suggested) {
           const refused = !release.value ? 'Choose the day the words go out.' : wordProblem(set.words);
           if (refused) return refused;
           await api.addSets(list.id, [set]);
+          state.newWeek = false;
           state.note = `Saved. ${set.release_date <= today() ? 'Parents get these words the next time they open the app.' : `These words go out on ${niceDate(set.release_date)}.`}`;
         });
       },
@@ -1019,7 +1023,12 @@ function addForm(list, suggested) {
     h('p', { class: 'small muted' }, 'Parents receive the words on the "goes out" day. Choose today to publish them straight away.'),
     h('label', {}, 'Words ', h('span', { class: 'hint' }, 'one per line, or separated by commas'), words),
     problem,
-    h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit' }, `Save Week ${nextNumber}`)),
+    h(
+      'div',
+      { class: 'row' },
+      h('button', { class: 'btn', type: 'submit' }, `Save Week ${nextNumber}`),
+      state.sets.length === 0 ? null : h('button', { class: 'btn quiet', type: 'button', onclick: () => { state.newWeek = false; state.problem = null; render(); } }, 'Cancel'),
+    ),
   );
 }
 
