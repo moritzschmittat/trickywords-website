@@ -76,10 +76,14 @@ a { color: var(--blue); }
 /* Tables: the lists, the weeks, the staff */
 .teach .table .thead, .teach .table .trow { display: grid; gap: 16px; padding: 14px 20px; align-items: center; }
 .teach .table .thead { padding-top: 10px; padding-bottom: 10px; background: #FAFBFC; border-bottom: 1px solid var(--rule); border-radius: 8px 8px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
-.teach .table .trow + .trow { border-top: 1px solid var(--rule); }
-.teach .lists-table .thead, .teach .lists-table .trow { grid-template-columns: minmax(0, 1fr) 140px 240px 48px; }
-.teach .name-link { background: none; border: 0; padding: 0; font-size: 16px; font-weight: 600; color: var(--ink); text-align: left; min-height: 24px; }
-.teach .name-link:hover { color: var(--blue); text-decoration: underline; }
+.teach .table .trow + .trow, .teach .table [role="listitem"] + [role="listitem"] { border-top: 1px solid var(--rule); }
+.teach .lists-table .thead, .teach .lists-table .trow { grid-template-columns: minmax(0, 1fr) 140px 240px 20px; }
+.teach .row-link { width: 100%; background: none; border: 0; text-align: left; color: var(--ink); min-height: 52px; }
+.teach .row-link:hover { background: #FAFBFC; }
+.teach .row-link:hover .name { color: var(--blue); }
+.teach .lists-table [role="listitem"]:last-child .row-link { border-radius: 0 0 8px 8px; }
+.teach .row-link .name { font-size: 16px; font-weight: 600; }
+.teach .row-link .go { font-size: 20px; color: var(--muted); }
 .teach .code { font-weight: 600; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .teach .end { text-align: right; }
 
@@ -131,6 +135,7 @@ a { color: var(--blue); }
   .teach .lists-table .trow, .teach .weeks-table .trow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .teach .table [data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 400; letter-spacing: 0; }
   .teach .end { text-align: left; }
+  .teach .row-link .go { display: none; }
   .teach .staff li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .teach .staff-actions { justify-content: flex-start; }
   .teach .sub { display: inline; margin-left: 8px; }

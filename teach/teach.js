@@ -675,16 +675,20 @@ function listsTab(school) {
       ? null
       : h(
           'div',
-          { class: 'panel table lists-table', role: 'table', 'aria-label': 'Spelling lists' },
-          h('div', { class: 'thead', role: 'row' }, h('span', { role: 'columnheader' }, 'List'), h('span', { role: 'columnheader' }, 'Code for parents'), h('span', { role: 'columnheader' }, 'Latest words'), h('span', {})),
+          { class: 'panel table lists-table', role: 'list', 'aria-label': 'Spelling lists' },
+          h('div', { class: 'thead', 'aria-hidden': 'true' }, h('span', {}, 'List'), h('span', {}, 'Code for parents'), h('span', {}, 'Latest words'), h('span', {})),
           state.lists.map((list) =>
             h(
               'div',
-              { class: 'trow', role: 'row' },
-              h('span', { role: 'cell' }, h('button', { class: 'name-link', onclick: () => open(list) }, list.name)),
-              h('span', { role: 'cell', class: 'code', 'data-label': 'Code' }, showCode(list.code)),
-              h('span', { role: 'cell', 'data-label': 'Latest words' }, latestWords(list.id)),
-              h('span', { role: 'cell', class: 'end' }, h('button', { class: 'link', 'aria-label': `Open ${list.name}`, onclick: () => open(list) }, 'Open')),
+              { role: 'listitem' },
+              h(
+                'button',
+                { class: 'trow row-link', onclick: () => open(list) },
+                h('span', { class: 'name' }, list.name),
+                h('span', { class: 'code', 'data-label': 'Code' }, showCode(list.code)),
+                h('span', { 'data-label': 'Latest words' }, latestWords(list.id)),
+                h('span', { class: 'end go', 'aria-hidden': 'true' }, '›'),
+              ),
             ),
           ),
         ),
