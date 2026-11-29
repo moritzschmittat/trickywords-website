@@ -628,9 +628,6 @@ function renderLists() {
       'div',
       { class: 'page-head' },
       h('h1', {}, school.name),
-      state.tab === 'lists' && state.lists.length > 0 && !state.newList
-        ? h('button', { class: 'btn', onclick: () => { state.newList = true; state.problem = null; render(); document.getElementById('list-name')?.focus(); } }, 'New list')
-        : null,
     ),
     h(
       'div',
@@ -674,6 +671,26 @@ function listsTab(school) {
   const first = state.lists.length === 0;
   return [
     first ? h('p', { class: 'muted' }, 'Start with one list per class. Parents subscribe to a list with its code.') : null,
+    first
+      ? null
+      : h(
+          'div',
+          { class: 'panel table lists-table', role: 'table', 'aria-label': 'Spelling lists' },
+          h('div', { class: 'thead', role: 'row' }, h('span', { role: 'columnheader' }, 'List'), h('span', { role: 'columnheader' }, 'Code for parents'), h('span', { role: 'columnheader' }, 'Latest words'), h('span', {})),
+          state.lists.map((list) =>
+            h(
+              'div',
+              { class: 'trow', role: 'row' },
+              h('span', { role: 'cell' }, h('button', { class: 'name-link', onclick: () => open(list) }, list.name)),
+              h('span', { role: 'cell', class: 'code', 'data-label': 'Code' }, showCode(list.code)),
+              h('span', { role: 'cell', 'data-label': 'Latest words' }, latestWords(list.id)),
+              h('span', { role: 'cell', class: 'end' }, h('button', { class: 'link', 'aria-label': `Open ${list.name}`, onclick: () => open(list) }, 'Open')),
+            ),
+          ),
+        ),
+    first || state.newList
+      ? null
+      : h('div', { class: 'row end-row' }, h('button', { class: 'btn', onclick: () => { state.newList = true; state.problem = null; render(); document.getElementById('list-name')?.focus(); } }, 'New list')),
     first || state.newList
       ? h(
           'form',
@@ -702,23 +719,6 @@ function listsTab(school) {
           ),
         )
       : null,
-    first
-      ? null
-      : h(
-          'div',
-          { class: 'panel table lists-table', role: 'table', 'aria-label': 'Spelling lists' },
-          h('div', { class: 'thead', role: 'row' }, h('span', { role: 'columnheader' }, 'List'), h('span', { role: 'columnheader' }, 'Code for parents'), h('span', { role: 'columnheader' }, 'Latest words'), h('span', {})),
-          state.lists.map((list) =>
-            h(
-              'div',
-              { class: 'trow', role: 'row' },
-              h('span', { role: 'cell' }, h('button', { class: 'name-link', onclick: () => open(list) }, list.name)),
-              h('span', { role: 'cell', class: 'code', 'data-label': 'Code' }, showCode(list.code)),
-              h('span', { role: 'cell', 'data-label': 'Latest words' }, latestWords(list.id)),
-              h('span', { role: 'cell', class: 'end' }, h('button', { class: 'link', 'aria-label': `Open ${list.name}`, onclick: () => open(list) }, 'Open')),
-            ),
-          ),
-        ),
   ];
 }
 

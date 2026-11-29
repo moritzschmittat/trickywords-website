@@ -116,7 +116,8 @@ a { color: var(--blue); }
 .teach .staff .role { color: var(--muted); }
 .teach .staff-actions { display: flex; gap: 16px; justify-content: flex-end; }
 
-.teach .signed-in { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.teach .signed-in { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule); text-align: right; }
+.teach .end-row { justify-content: flex-end; margin-top: -8px; }
 
 .print-only { display: none; }
 
