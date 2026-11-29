@@ -205,7 +205,7 @@ function demoBackend() {
   const sets = [
     { id: id(), list_id: lists[0]?.id, title: 'Week 1', release_date: monday, test_date: addDays(monday, 4), words: ['because', 'friend', 'people', 'beautiful', 'Wednesday', 'answer'], created_at: '1' },
     { id: id(), list_id: lists[0]?.id, title: 'Week 2', release_date: addDays(monday, 7), test_date: addDays(monday, 11), words: ['different', 'through', 'enough', 'believe', 'island', 'necessary'], created_at: '2' },
-    { id: id(), list_id: lists[0]?.id, title: 'Week 3', release_date: addDays(monday, 14), test_date: null, words: ['accident', 'address', 'calendar', 'century'], created_at: '3' },
+    { id: id(), list_id: lists[0]?.id, title: 'Week 3', release_date: addDays(monday, 14), test_date: addDays(monday, 18), words: ['accident', 'address', 'calendar', 'century'], created_at: '3' },
   ];
   let changed = () => {};
   return {
@@ -885,7 +885,9 @@ function parentNote(list) {
   ];
 }
 
-const setCaption = (set) => [set.title, set.test_date ? `Test ${niceDate(set.test_date)}` : null].filter(Boolean).join(' · ');
+/** A test date is shown up to and including the day of the test, never after it. */
+const testAhead = (set) => Boolean(set.test_date) && set.test_date >= today();
+const setCaption = (set) => [set.title, testAhead(set) ? `Test ${niceDate(set.test_date)}` : null].filter(Boolean).join(' · ');
 
 /** One week's words as a practice sheet: the word, then room to write it three times. */
 function weekSheet(list, set) {
@@ -928,7 +930,7 @@ function setCard(set, isSent) {
     'div',
     { class: 'trow' },
     h('span', { class: 'week' }, set.title || 'Words'),
-    h('span', { 'data-label': 'Goes out' }, niceDate(set.release_date), set.test_date ? h('span', { class: 'sub' }, `Test ${niceDate(set.test_date)}`) : null),
+    h('span', { 'data-label': 'Goes out' }, niceDate(set.release_date), testAhead(set) ? h('span', { class: 'sub' }, `Test ${niceDate(set.test_date)}`) : null),
     h('span', { class: 'words' }, set.words.join(', ')),
     h('span', {}, h('span', { class: isSent ? 'chip sent' : 'chip' }, isSent ? 'Published' : 'Scheduled')),
     h(
