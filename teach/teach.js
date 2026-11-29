@@ -65,14 +65,6 @@ export function parseWords(text) {
   return words;
 }
 
-/** A whole term: weeks are separated by an empty line. */
-export function parseTerm(text) {
-  return text
-    .split(/\n\s*\n+/)
-    .map(parseWords)
-    .filter((week) => week.length > 0);
-}
-
 function wordProblem(words) {
   if (words.length === 0) return 'Add at least one word.';
   if (words.length > MAX_WORDS) return `A set can hold up to ${MAX_WORDS} words. This one has ${words.length}.`;
@@ -318,7 +310,6 @@ const state = {
   tab: 'lists', // 'lists' or 'school' on the overview
   newList: false, // the New list form is open
   editing: null, // id of the set being edited
-  adding: 'week', // 'week' or 'term'
   sentTo: null, // email a code was sent to
   problem: null,
   note: null,
@@ -406,7 +397,7 @@ function renderSignIn() {
   const problem = problemSlot();
   show(
     h('h1', {}, 'Weekly spellings, set once'),
-    h('p', { class: 'lead' }, 'Type in your class’s spelling words for the week, or for the whole term. Parents get them in the Tricky Words app on the day you choose, with no printouts to lose.'),
+    h('p', { class: 'lead' }, 'Type in your class’s spelling words each week, or a few weeks ahead. Parents get them in the Tricky Words app on the day you choose, with no printouts to lose.'),
     h(
       'form',
       {
@@ -994,51 +985,14 @@ function editForm(set) {
   );
 }
 
-/** Add one week, or paste a whole term with an empty line between weeks. */
+/** Add one week's words. Weeks can be added ahead of time; each goes live on its own date. */
 function addForm(list, suggested) {
-  const term = state.adding === 'term';
   const nextNumber = state.sets.length + 1;
   const title = h('input', { type: 'text', maxlength: '60', value: `Week ${nextNumber}` });
   const release = h('input', { type: 'date', value: suggested, required: true });
   const test = h('input', { type: 'date' });
-  const testGap = h(
-    'select',
-    {},
-    h('option', { value: '' }, 'No test date'),
-    h('option', { value: '4' }, '4 days after the words go out (Monday to Friday)'),
-    h('option', { value: '7' }, 'A week after the words go out'),
-  );
-  const words = h('textarea', {
-    placeholder: term ? 'because\nfriend\npeople\n\ndifferent\nthrough\nenough\n\n(an empty line starts the next week)' : 'because\nfriend\npeople',
-  });
-  const plan = h('div', { class: 'plan muted' });
+  const words = h('textarea', { placeholder: 'because\nfriend\npeople' });
   const problem = problemSlot();
-
-  const planned = () => {
-    if (!term) return [{ title: title.value.trim(), release_date: release.value, test_date: test.value || null, words: parseWords(words.value) }];
-    return parseTerm(words.value).map((week, i) => {
-      const date = addDays(release.value || suggested, 7 * i);
-      return { title: `Week ${nextNumber + i}`, release_date: date, test_date: testGap.value ? addDays(date, Number(testGap.value)) : null, words: week };
-    });
-  };
-  const showPlan = () => {
-    if (!term) return;
-    const weeks = planned();
-    plan.replaceChildren(
-      weeks.length === 0
-        ? 'Paste the words, with an empty line between weeks.'
-        : h(
-            'ul',
-            {},
-            weeks.map((w) => h('li', {}, `${w.title}: ${w.words.length} ${w.words.length === 1 ? 'word' : 'words'}, goes out ${niceDate(w.release_date)}`)),
-          ),
-    );
-  };
-  if (term) {
-    words.addEventListener('input', showPlan);
-    release.addEventListener('change', showPlan);
-    showPlan();
-  }
 
   return h(
     'form',
@@ -1047,40 +1001,25 @@ function addForm(list, suggested) {
       id: 'add-words',
       onsubmit: (e) => {
         e.preventDefault();
-        const sets = planned();
+        const set = { title: title.value.trim(), release_date: release.value, test_date: test.value || null, words: parseWords(words.value) };
         submit(problem, async () => {
-          let refused = !release.value ? 'Choose the day the words go out.' : sets.length === 0 ? 'Add at least one word.' : null;
-          for (const s of sets) refused = refused || wordProblem(s.words);
+          const refused = !release.value ? 'Choose the day the words go out.' : wordProblem(set.words);
           if (refused) return refused;
-          await api.addSets(list.id, sets);
-          state.note = sets.length === 1 ? `Saved. ${sets[0].release_date <= today() ? 'Parents get these words the next time they open the app.' : `These words go out on ${niceDate(sets[0].release_date)}.`}` : `Saved ${sets.length} weeks. Each one goes out on its date.`;
+          await api.addSets(list.id, [set]);
+          state.note = `Saved. ${set.release_date <= today() ? 'Parents get these words the next time they open the app.' : `These words go out on ${niceDate(set.release_date)}.`}`;
         });
       },
     },
     h('h2', {}, state.sets.length === 0 ? 'Add the first week’s words' : `Add Week ${nextNumber}`),
     h('p', { class: 'small muted' }, state.sets.length === 0
       ? 'Each week is its own set of words with its own date. Save this one and the form is ready for the week after.'
-      : `You have ${state.sets.length} ${state.sets.length === 1 ? 'week' : 'weeks'} so far, listed above. Fill this in again for each new week.`),
-    h(
-      'div',
-      { class: 'tabs', role: 'tablist' },
-      h('button', { class: 'tab', type: 'button', role: 'tab', 'aria-selected': String(!term), onclick: () => { state.adding = 'week'; state.problem = null; render(); } }, 'One week'),
-      h('button', { class: 'tab', type: 'button', role: 'tab', 'aria-selected': String(term), onclick: () => { state.adding = 'term'; state.problem = null; render(); } }, 'A whole term'),
-    ),
-    term
-      ? [
-          h('p', { class: 'small muted' }, 'Paste every week’s words, with an empty line between weeks. They go out one week apart, and you can move any date afterwards (for half term, say).'),
-          h('div', { class: 'two' }, h('label', {}, 'First week goes out on', release), h('label', {}, 'Spelling tests', testGap)),
-        ]
-      : [
-          h('label', {}, 'Title', title),
-          h('div', { class: 'two' }, h('label', {}, 'Goes out on', release), h('label', {}, 'Spelling test ', h('span', { class: 'hint' }, '(optional)'), test)),
-          h('p', { class: 'small muted' }, 'Parents receive the words on the "goes out" day. Choose today to send them straight away.'),
-        ],
+      : 'Fill this in for each new week. You can add weeks ahead of time; each goes out on its own date.'),
+    h('label', {}, 'Title', title),
+    h('div', { class: 'two' }, h('label', {}, 'Goes out on', release), h('label', {}, 'Spelling test ', h('span', { class: 'hint' }, '(optional)'), test)),
+    h('p', { class: 'small muted' }, 'Parents receive the words on the "goes out" day. Choose today to publish them straight away.'),
     h('label', {}, 'Words ', h('span', { class: 'hint' }, 'one per line, or separated by commas'), words),
-    term ? plan : null,
     problem,
-    h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit' }, term ? 'Save the term' : `Save Week ${nextNumber}`)),
+    h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit' }, `Save Week ${nextNumber}`)),
   );
 }
 

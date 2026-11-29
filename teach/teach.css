@@ -63,15 +63,10 @@ a { color: var(--blue); }
 .teach .problem { background: #FEF3F2; border: 1px solid #FDA29B; color: #7A271A; border-radius: 6px; padding: 10px 12px; }
 .teach .done-note { background: #ECFDF3; border: 1px solid #A6E3BD; color: #0F5132; border-radius: 6px; padding: 10px 12px; }
 
-/* The two sections of the school overview, and One week / A whole term */
+/* The two sections of the school overview */
 .teach .main-tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--rule); }
 .teach .main-tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0 0 12px; min-height: 44px; font-weight: 600; color: var(--muted); }
 .teach .main-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--blue); }
-.teach .tabs { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; align-self: flex-start; }
-.teach .tab { background: #fff; border: 0; padding: 0 14px; min-height: 40px; font-weight: 600; color: var(--muted); }
-.teach .tab + .tab { border-left: 1px solid var(--rule); }
-.teach .tab[aria-selected="true"] { background: var(--ground); color: var(--ink); }
-.teach .plan ul { padding-left: 18px; }
 
 /* Tables: the lists, the weeks, the staff */
 .teach .table .thead, .teach .table .trow { display: grid; gap: 16px; padding: 14px 20px; align-items: center; }
