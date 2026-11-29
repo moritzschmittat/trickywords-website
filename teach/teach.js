@@ -842,7 +842,7 @@ function renderList(list) {
           ? h(
               'div',
               { class: 'panel table weeks-table' },
-              h('div', { class: 'thead' }, h('span', {}, 'Week'), h('span', {}, 'Goes out'), h('span', {}, 'Words'), h('span', {}, 'Status')),
+              h('div', { class: 'thead' }, h('span', {}, 'Week'), h('span', {}, 'Goes out'), h('span', {}, 'Words'), h('span', {}, 'Status'), h('span', { class: 'end' }, 'Edit')),
               newestFirst.map((s) => setCard(s, s.release_date <= todayIso)),
             )
           : h('p', { class: 'muted' }, 'No words yet. Add the first week below.'),
@@ -911,6 +911,12 @@ function weekSlips(list, set) {
 
 const currentList = () => state.lists.find((l) => l.id === state.listId);
 
+const closeMenus = (except) => {
+  for (const open of document.querySelectorAll('details.menu[open]')) if (open !== except) open.open = false;
+};
+document.addEventListener('click', (e) => closeMenus(e.target.closest?.('details.menu')));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenus(null); });
+
 function setCard(set, isSent) {
   if (state.editing === set.id) return h('div', { class: 'trow editing' }, editForm(set));
   return h(
@@ -918,26 +924,28 @@ function setCard(set, isSent) {
     { class: 'trow' },
     h('span', { class: 'week' }, set.title || 'Words'),
     h('span', { 'data-label': 'Goes out' }, niceDate(set.release_date), set.test_date ? h('span', { class: 'sub' }, `Test ${niceDate(set.test_date)}`) : null),
+    h('span', { class: 'words' }, set.words.join(', ')),
+    h('span', {}, h('span', { class: isSent ? 'chip sent' : 'chip' }, isSent ? 'Sent' : 'Scheduled')),
     h(
-      'span',
-      { class: 'words-cell' },
-      h('span', { class: 'words' }, set.words.join(', ')),
+      'details',
+      { class: 'menu' },
+      h('summary', { 'aria-label': `Edit ${set.title || 'this set'}`, title: 'Edit' }, '⋯'),
       h(
-        'span',
-        { class: 'set-actions' },
-        h('button', { class: 'link', onclick: () => { state.editing = set.id; state.problem = null; render(); } }, 'Edit'),
-        h('button', { class: 'link', onclick: () => printNode('sheet', weekSheet(currentList(), set)) }, 'Print sheet'),
-        h('button', { class: 'link', onclick: () => printNode('slips', weekSlips(currentList(), set)) }, 'Print slips'),
+        'div',
+        { class: 'menu-items' },
+        h('button', { onclick: () => { state.editing = set.id; state.problem = null; render(); } }, 'Edit'),
+        h('button', { onclick: (e) => { e.target.closest('details').open = false; printNode('sheet', weekSheet(currentList(), set)); } }, 'Print sheet'),
+        h('button', { onclick: (e) => { e.target.closest('details').open = false; printNode('slips', weekSlips(currentList(), set)); } }, 'Print slips'),
         h('button', {
-          class: 'link danger',
-          onclick: () => {
+          class: 'danger',
+          onclick: (e) => {
+            e.target.closest('details').open = false;
             const warning = isSent ? 'Parents who already have these words keep them. ' : '';
             if (window.confirm(`Delete "${set.title || 'this set'}"? ${warning}This cannot be undone.`)) act(() => api.deleteSet(set.id), refresh);
           },
         }, 'Delete'),
       ),
     ),
-    h('span', {}, h('span', { class: isSent ? 'chip sent' : 'chip' }, isSent ? 'Sent' : 'Scheduled')),
   );
 }
 
