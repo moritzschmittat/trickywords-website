@@ -183,3 +183,7 @@ a { color: var(--blue); }
   .slip li { margin: 0; break-inside: avoid; }
 }
 
+
+/* Forms that save a week or a list: buttons on the right, the main one last. */
+.teach .main-col form .row, .teach form:has(#list-name) .row { justify-content: flex-end; }
+.teach .main-col form .row .btn:not(.quiet), .teach form:has(#list-name) .row .btn:not(.quiet) { order: 2; }
