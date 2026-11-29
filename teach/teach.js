@@ -500,9 +500,14 @@ function accountLine() {
 }
 
 /** Prints one thing: everything else on the page is hidden while printing. */
-function printNode(kind, ...content) {
+/** The browser names a saved PDF after the page title, so a printout can borrow the title while it prints. */
+const pageTitle = document.title;
+window.addEventListener('afterprint', () => { document.title = pageTitle; });
+
+function printNode(kind, content, fileName) {
   for (const old of app.querySelectorAll('.print-only')) old.remove();
   app.append(h('section', { class: `print-only print-${kind}` }, content));
+  if (fileName) document.title = fileName;
   window.print();
 }
 
@@ -860,7 +865,7 @@ function renderList(list) {
         h('p', { class: 'bigcode' }, showCode(list.code)),
         qrFor(link),
         h('p', { class: 'small muted' }, 'Parents type it into the Tricky Words app, or scan the QR code, and receive every set on its date. It is one way: you cannot see who uses the list.'),
-        h('button', { class: 'btn quiet', onclick: () => printNode('note', parentNote(list)) }, 'Print a note for parents'),
+        h('button', { class: 'btn quiet', onclick: () => printNode('note', parentNote(list), noteFileName(list)) }, 'Print a note for parents'),
       ),
     ),
   );
@@ -868,21 +873,30 @@ function renderList(list) {
 
 /** The note that goes home once: the code, the QR code and three steps. */
 function parentNote(list) {
+  const school = state.schools.find((x) => x.id === state.schoolId);
   return [
-    h('h1', {}, `${list.name}: spellings on your phone`),
-    h('p', {}, 'Each week’s spelling words arrive in the Tricky Words app automatically.'),
+    school ? h('p', { class: 'note-school' }, school.name) : null,
+    h('h1', {}, `Tricky Words - ${list.name}`),
+    h('p', { class: 'note-sub' }, 'Each week’s spelling words arrive in the Tricky Words app automatically.'),
     qrFor(PARENT_URL + list.code),
     h('p', { class: 'bigcode' }, showCode(list.code)),
     h(
       'ol',
       {},
-      h('li', {}, 'Install Tricky Words from the App Store.'),
-      h('li', {}, 'Scan the QR code with your phone’s camera, or open Words in the app, choose “Add a school list” and type the code.'),
+      h('li', {}, 'Install Tricky Words from the App Store (iPhone) or Google Play (Android).'),
+      h('li', {}, 'Scan the QR code with your phone’s camera, or open Words in the app, choose “Words from school” and type the code.'),
       h('li', {}, 'Practise a few minutes a day. New words appear on the day they are set.'),
     ),
     h('p', { class: 'one-way' }, 'One way only: your phone downloads the words from the school’s list. The school cannot see who uses the app or how your child is doing.'),
     h('p', {}, 'trickywords.uk'),
   ];
+}
+
+/** "ForParents_OakfieldPrimarySchool_Year3Oak": what the browser offers as the PDF's file name. */
+function noteFileName(list) {
+  const school = state.schools.find((x) => x.id === state.schoolId);
+  const squash = (text) => (text || '').normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '');
+  return ['ForParents', squash(school?.name), squash(list.name)].filter(Boolean).join('_');
 }
 
 /** A test date is shown up to and including the day of the test, never after it. */

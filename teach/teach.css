@@ -147,6 +147,7 @@ a { color: var(--blue); }
 }
 
 @page { margin: 12mm; }
+@page note { margin: 0; }
 @media print {
   .no-print, .teach > *:not(.print-only) { display: none !important; }
   body { background: #fff; display: block; font-family: "Public Sans", system-ui, sans-serif; }
@@ -156,12 +157,18 @@ a { color: var(--blue); }
   .print-only p, .print-only li { margin-top: 10px; }
   .print-only h1 { line-height: 1.15; }
 
-  .print-note { text-align: center; padding-top: 30px; }
+  /* The note for parents fills one page with no page margin, so the browser has no room for its own
+     header and footer lines (date, page title, address). Everything is centred both ways. */
+  .print-note { page: note; height: 100vh; box-sizing: border-box; padding: 16mm; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .print-note > * { margin: 0; }
+  .print-note .note-school { font-size: 20px; font-weight: 600; margin-bottom: 10px; }
   .print-note h1 { font-size: 40px; }
-  .print-note .bigcode { font-size: 64px; margin: 18px 0; }
-  .print-note .qr { width: 220px; height: 220px; margin: 18px auto; }
-  .print-note .one-way { max-width: 460px; margin: 0 auto 18px; font-size: 16px; text-align: left; }
-  .print-note ol { text-align: left; max-width: 460px; margin: 24px auto; font-size: 20px; }
+  .print-note .note-sub { font-size: 17px; margin-top: 12px; }
+  .print-note .qr { width: 220px; height: 220px; margin: 26px auto 14px; }
+  .print-note .bigcode { font-size: 64px; line-height: 1; margin-bottom: 26px; }
+  .print-note ol { max-width: 500px; padding: 0; list-style-position: inside; font-size: 20px; line-height: 1.3; }
+  .print-note ol li + li { margin-top: 12px; }
+  .print-note .one-way { max-width: 480px; margin: 26px 0 18px; font-size: 16px; line-height: 1.45; }
 
   .print-sheet h1 { font-size: 30px; margin: 0; }
   .print-sheet .sheet-sub { font-size: 18px; margin: 4px 0 14px; }
