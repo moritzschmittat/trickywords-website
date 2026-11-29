@@ -203,9 +203,9 @@ function demoBackend() {
   const lists = empty ? [] : [{ id: id(), school_id: schools[0].id, name: 'Year 3 Oak', code: 'K7M2QD', created_at: '2026-11-01' }];
   const monday = nextMonday(addDays(today(), -14));
   const sets = [
-    { id: id(), list_id: lists[0]?.id, title: 'Week 1', release_date: monday, test_date: addDays(monday, 4), words: ['because', 'friend', 'people', 'beautiful', 'Wednesday', 'answer'], created_at: '1' },
-    { id: id(), list_id: lists[0]?.id, title: 'Week 2', release_date: addDays(monday, 7), test_date: addDays(monday, 11), words: ['different', 'through', 'enough', 'believe', 'island', 'necessary'], created_at: '2' },
-    { id: id(), list_id: lists[0]?.id, title: 'Week 3', release_date: addDays(monday, 14), test_date: addDays(monday, 18), words: ['accident', 'address', 'calendar', 'century'], created_at: '3' },
+    { id: id(), list_id: lists[0]?.id, title: 'Set 1', release_date: monday, test_date: addDays(monday, 4), words: ['because', 'friend', 'people', 'beautiful', 'Wednesday', 'answer'], created_at: '1' },
+    { id: id(), list_id: lists[0]?.id, title: 'Set 2', release_date: addDays(monday, 7), test_date: addDays(monday, 11), words: ['different', 'through', 'enough', 'believe', 'island', 'necessary'], created_at: '2' },
+    { id: id(), list_id: lists[0]?.id, title: 'Set 3', release_date: addDays(monday, 14), test_date: addDays(monday, 18), words: ['accident', 'address', 'calendar', 'century'], created_at: '3' },
   ];
   let changed = () => {};
   return {
@@ -309,7 +309,7 @@ const state = {
   latest: [], // every list's sets (title and date only), for the overview
   tab: 'lists', // 'lists' or 'school' on the overview
   newList: false, // the New list form is open
-  newWeek: false, // the form to add a week is open
+  newSet: false, // the form to add a set is open
   editing: null, // id of the set being edited
   sentTo: null, // email a code was sent to
   problem: null,
@@ -397,8 +397,8 @@ function renderSignIn() {
   const email = h('input', { type: 'email', id: 'email', autocomplete: 'email', required: true, placeholder: 'you@yourschool.sch.uk' });
   const problem = problemSlot();
   show(
-    h('h1', {}, 'Weekly spellings, set once'),
-    h('p', { class: 'lead' }, 'Type in your class’s spelling words each week, or a few weeks ahead. Parents get them in the Tricky Words app on the day you choose, with no printouts to lose.'),
+    h('h1', {}, 'Spelling words, typed in once'),
+    h('p', { class: 'lead' }, 'Type in your class’s spelling words one set at a time, or a few sets ahead. Parents get them in the Tricky Words app on the day you choose, with no printouts to lose.'),
     h(
       'form',
       {
@@ -656,7 +656,7 @@ function listDetails(listId) {
   const mine = state.latest.filter((s) => s.list_id === listId);
   if (mine.length === 0) return h('span', { class: 'muted' }, 'No words yet');
   const words = mine.reduce((n, s) => n + (s.words?.length ?? 0), 0);
-  return `${mine.length} ${mine.length === 1 ? 'week' : 'weeks'}, ${words} ${words === 1 ? 'word' : 'words'}`;
+  return `${mine.length} ${mine.length === 1 ? 'set' : 'sets'}, ${words} ${words === 1 ? 'word' : 'words'}`;
 }
 
 function lastPublished(listId) {
@@ -674,7 +674,7 @@ function lastPublished(listId) {
 function listsTab(school) {
   const name = h('input', { type: 'text', id: 'list-name', maxlength: '60', placeholder: 'For example: Year 3 Oak', required: true });
   const problem = problemSlot();
-  const open = (list) => act(async () => { state.listId = list.id; state.editing = null; state.newList = false; state.newWeek = false; }, refresh);
+  const open = (list) => act(async () => { state.listId = list.id; state.editing = null; state.newList = false; state.newSet = false; }, refresh);
   const first = state.lists.length === 0;
   return [
     first ? h('p', { class: 'muted' }, 'Start with one list per class. Parents subscribe to a list with its code.') : null,
@@ -831,7 +831,7 @@ function renderList(list) {
   const newestFirst = [...waiting].reverse().concat([...sent].reverse());
 
   show(
-    h('p', { class: 'crumb' }, h('button', { class: 'link', onclick: () => act(async () => { state.listId = null; state.newWeek = false; }, refresh) }, 'Word lists'), ' / ', list.name),
+    h('p', { class: 'crumb' }, h('button', { class: 'link', onclick: () => act(async () => { state.listId = null; state.newSet = false; }, refresh) }, 'Word lists'), ' / ', list.name),
     h(
       'div',
       { class: 'page-head' },
@@ -849,14 +849,14 @@ function renderList(list) {
         state.sets.length
           ? h(
               'div',
-              { class: 'panel table weeks-table' },
-              h('div', { class: 'thead' }, h('span', {}, 'Week'), h('span', {}, 'Goes out'), h('span', {}, 'Words'), h('span', {}, 'Status'), h('span', {}, 'Edit')),
+              { class: 'panel table sets-table' },
+              h('div', { class: 'thead' }, h('span', {}, 'Set'), h('span', {}, 'Goes out'), h('span', {}, 'Words'), h('span', {}, 'Status'), h('span', {}, 'Edit')),
               newestFirst.map((s) => setCard(s, s.release_date <= todayIso)),
             )
-          : h('p', { class: 'muted' }, 'No words yet. Add the first week below.'),
-        state.sets.length === 0 || state.newWeek
+          : h('p', { class: 'muted' }, 'No words yet. Add the first set below.'),
+        state.sets.length === 0 || state.newSet
           ? addForm(list, suggested)
-          : h('div', { class: 'row end-row' }, h('button', { class: 'btn', onclick: () => { state.newWeek = true; state.problem = null; render(); document.querySelector('#add-words textarea')?.focus(); } }, 'New week')),
+          : h('div', { class: 'row end-row' }, h('button', { class: 'btn', onclick: () => { state.newSet = true; state.problem = null; render(); document.querySelector('#add-words textarea')?.focus(); } }, 'New set')),
       ),
       h(
         'aside',
@@ -877,7 +877,7 @@ function parentNote(list) {
   return [
     school ? h('p', { class: 'note-school' }, school.name) : null,
     h('h1', {}, `Tricky Words - ${list.name}`),
-    h('p', { class: 'note-sub' }, 'Each week’s spelling words arrive in the Tricky Words app automatically.'),
+    h('p', { class: 'note-sub' }, 'Each new set of spelling words arrives in the Tricky Words app automatically.'),
     qrFor(PARENT_URL + list.code),
     h('p', { class: 'bigcode' }, showCode(list.code)),
     h(
@@ -903,8 +903,8 @@ function noteFileName(list) {
 const testAhead = (set) => Boolean(set.test_date) && set.test_date >= today();
 const setCaption = (set) => [set.title, testAhead(set) ? `Test ${niceDate(set.test_date)}` : null].filter(Boolean).join(' · ');
 
-/** One week's words as a practice sheet: the word, then room to write it three times. */
-function weekSheet(list, set) {
+/** One set of words as a practice sheet: the word, then room to write it three times. */
+function setSheet(list, set) {
   return [
     h('h1', {}, list.name),
     h('p', { class: 'sheet-sub' }, setCaption(set) || 'Spelling words'),
@@ -919,7 +919,7 @@ function weekSheet(list, set) {
 }
 
 /** The same words repeated as small slips, to cut out and stick in writing books. */
-function weekSlips(list, set) {
+function setSlips(list, set) {
   const perPage = set.words.length > 12 ? 4 : 8;
   return h(
     'div',
@@ -943,7 +943,7 @@ function setCard(set, isSent) {
   return h(
     'div',
     { class: 'trow' },
-    h('span', { class: 'week' }, set.title || 'Words'),
+    h('span', { class: 'set-name' }, set.title || 'Words'),
     h('span', { 'data-label': 'Goes out' }, niceDate(set.release_date), testAhead(set) ? h('span', { class: 'sub' }, `Test ${niceDate(set.test_date)}`) : null),
     h('span', { class: 'words' }, set.words.join(', ')),
     h('span', {}, h('span', { class: isSent ? 'chip sent' : 'chip' }, isSent ? 'Published' : 'Scheduled')),
@@ -955,8 +955,8 @@ function setCard(set, isSent) {
         'div',
         { class: 'menu-items' },
         h('button', { onclick: () => { state.editing = set.id; state.problem = null; render(); } }, 'Edit'),
-        h('button', { onclick: (e) => { e.target.closest('details').open = false; printNode('sheet', weekSheet(currentList(), set)); } }, 'Print sheet'),
-        h('button', { onclick: (e) => { e.target.closest('details').open = false; printNode('slips', weekSlips(currentList(), set)); } }, 'Print slips'),
+        h('button', { onclick: (e) => { e.target.closest('details').open = false; printNode('sheet', setSheet(currentList(), set)); } }, 'Print sheet'),
+        h('button', { onclick: (e) => { e.target.closest('details').open = false; printNode('slips', setSlips(currentList(), set)); } }, 'Print slips'),
         h('button', {
           class: 'danger',
           onclick: (e) => {
@@ -1004,10 +1004,10 @@ function editForm(set) {
   );
 }
 
-/** Add one week's words. Weeks can be added ahead of time; each goes live on its own date. */
+/** Add one set of words. Sets can be added ahead of time; each goes live on its own date. */
 function addForm(list, suggested) {
   const nextNumber = state.sets.length + 1;
-  const title = h('input', { type: 'text', maxlength: '60', value: `Week ${nextNumber}` });
+  const title = h('input', { type: 'text', maxlength: '60', value: `Set ${nextNumber}` });
   const release = h('input', { type: 'date', value: suggested, required: true });
   const test = h('input', { type: 'date' });
   const words = h('textarea', { placeholder: 'because\nfriend\npeople' });
@@ -1025,15 +1025,15 @@ function addForm(list, suggested) {
           const refused = !release.value ? 'Choose the day the words go out.' : wordProblem(set.words);
           if (refused) return refused;
           await api.addSets(list.id, [set]);
-          state.newWeek = false;
+          state.newSet = false;
           state.note = `Saved. ${set.release_date <= today() ? 'Parents get these words the next time they open the app.' : `These words go out on ${niceDate(set.release_date)}.`}`;
         });
       },
     },
-    h('h2', {}, state.sets.length === 0 ? 'Add the first week’s words' : `Add Week ${nextNumber}`),
+    h('h2', {}, state.sets.length === 0 ? 'Add the first set of words' : `Add Set ${nextNumber}`),
     h('p', { class: 'small muted' }, state.sets.length === 0
-      ? 'Each week is its own set of words with its own date. Save this one and the form is ready for the week after.'
-      : 'Fill this in for each new week. You can add weeks ahead of time; each goes out on its own date.'),
+      ? 'Each set has its own words and its own date. Save this one and the form is ready for the next.'
+      : 'Fill this in for each new set. You can add sets ahead of time; each goes out on its own date.'),
     h('label', {}, 'Title', title),
     h('div', { class: 'two' }, h('label', {}, 'Goes out on', release), h('label', {}, 'Spelling test ', h('span', { class: 'hint' }, '(optional)'), test)),
     h('p', { class: 'small muted' }, 'Parents receive the words on the "goes out" day. Choose today to publish them straight away.'),
@@ -1042,8 +1042,8 @@ function addForm(list, suggested) {
     h(
       'div',
       { class: 'row' },
-      h('button', { class: 'btn', type: 'submit' }, `Save Week ${nextNumber}`),
-      state.sets.length === 0 ? null : h('button', { class: 'btn quiet', type: 'button', onclick: () => { state.newWeek = false; state.problem = null; render(); } }, 'Cancel'),
+      h('button', { class: 'btn', type: 'submit' }, `Save Set ${nextNumber}`),
+      state.sets.length === 0 ? null : h('button', { class: 'btn quiet', type: 'button', onclick: () => { state.newSet = false; state.problem = null; render(); } }, 'Cancel'),
     ),
   );
 }

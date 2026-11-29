@@ -68,7 +68,7 @@ a { color: var(--blue); }
 .teach .main-tab { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0 0 12px; min-height: 44px; font-weight: 600; color: var(--muted); }
 .teach .main-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--blue); }
 
-/* Tables: the lists, the weeks, the staff */
+/* Tables: the lists, the sets, the staff */
 .teach .table .thead, .teach .table .trow { display: grid; gap: 16px; padding: 14px 20px; align-items: center; }
 .teach .table .thead { padding-top: 10px; padding-bottom: 10px; background: #FAFBFC; border-bottom: 1px solid var(--rule); border-radius: 8px 8px 0 0; font-size: 13px; font-weight: 600; color: var(--muted); }
 .teach .table .trow + .trow, .teach .table [role="listitem"] + [role="listitem"] { border-top: 1px solid var(--rule); }
@@ -84,7 +84,7 @@ a { color: var(--blue); }
 
 .teach .columns { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
 .teach .main-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
-.teach .weeks-table .thead, .teach .weeks-table .trow { grid-template-columns: 76px 130px minmax(0, 1fr) 96px 44px; align-items: start; }
+.teach .sets-table .thead, .teach .sets-table .trow { grid-template-columns: 76px 130px minmax(0, 1fr) 96px 44px; align-items: start; }
 /* The dots sit in a 40px button; pulling it left by its inner gap lines the dots up with the column heading. */
 .teach .menu { position: relative; justify-self: start; margin-top: -8px; margin-left: -9px; }
 .teach .menu summary { list-style: none; width: 40px; height: 40px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; color: var(--muted); cursor: pointer; }
@@ -95,9 +95,9 @@ a { color: var(--blue); }
 .teach .menu-items button { background: none; border: 0; text-align: left; padding: 0 12px; min-height: 40px; border-radius: 4px; color: var(--ink); font-weight: 500; }
 .teach .menu-items button:hover { background: var(--ground); }
 .teach .menu-items button.danger { color: var(--danger); }
-.teach .weeks-table .trow.editing { display: block; }
-.teach .weeks-table .trow.editing form { display: flex; flex-direction: column; gap: 14px; }
-.teach .week { font-weight: 700; }
+.teach .sets-table .trow.editing { display: block; }
+.teach .sets-table .trow.editing form { display: flex; flex-direction: column; gap: 14px; }
+.teach .set-name { font-weight: 700; }
 .teach .sub { display: block; font-size: 14px; color: var(--muted); }
 .teach .chip { display: inline-block; background: #FFF4D6; color: #6B4E00; border-radius: 4px; padding: 2px 8px; font-size: 13px; font-weight: 600; }
 .teach .chip.sent { background: #E3F5EA; color: #17663A; }
@@ -135,7 +135,7 @@ a { color: var(--blue); }
   .teach .setting { gap: 12px; }
   .teach .handout { order: -1; }
   .teach .table .thead { display: none; }
-  .teach .lists-table .trow, .teach .weeks-table .trow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .teach .lists-table .trow, .teach .sets-table .trow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .teach .table [data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 400; letter-spacing: 0; }
   .teach .end { text-align: left; }
   .teach .row-link .go { display: none; }
@@ -191,6 +191,6 @@ a { color: var(--blue); }
 }
 
 
-/* Forms that save a week or a list: buttons on the right, the main one last. */
+/* Forms that save a set or a list: buttons on the right, the main one last. */
 .teach .main-col form .row, .teach form:has(#list-name) .row { justify-content: flex-end; }
 .teach .main-col form .row .btn:not(.quiet), .teach form:has(#list-name) .row .btn:not(.quiet) { order: 2; }
