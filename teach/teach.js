@@ -176,7 +176,7 @@ function realBackend() {
     },
     async latest(listIds) {
       if (listIds.length === 0) return [];
-      return ok(await sb.from('word_sets').select('list_id, title, release_date').in('list_id', listIds).order('release_date'));
+      return ok(await sb.from('word_sets').select('list_id, title, release_date, words').in('list_id', listIds).order('release_date'));
     },
     async sets(listId) {
       return ok(
@@ -653,15 +653,25 @@ function renderLists() {
   );
 }
 
-/** What the overview says about a list's words: the next set to go out, else the last one sent. */
-function latestWords(listId) {
+/** The overview's two facts about a list: how much is in it, and when words last went live. */
+function listDetails(listId) {
   if (!state.latest) return h('span', { class: 'muted' }, 'Open to see');
   const mine = state.latest.filter((s) => s.list_id === listId);
   if (mine.length === 0) return h('span', { class: 'muted' }, 'No words yet');
+  const words = mine.reduce((n, s) => n + (s.words?.length ?? 0), 0);
+  return `${mine.length} ${mine.length === 1 ? 'week' : 'weeks'}, ${words} ${words === 1 ? 'word' : 'words'}`;
+}
+
+function lastPublished(listId) {
+  if (!state.latest) return '';
   const todayIso = today();
+  const mine = state.latest.filter((s) => s.list_id === listId);
+  const out = mine.filter((s) => s.release_date <= todayIso);
   const next = mine.find((s) => s.release_date > todayIso);
-  const shown = next ?? mine[mine.length - 1];
-  return `${shown.title || 'Words'}, ${next ? 'goes out' : 'sent'} ${niceDate(shown.release_date)}`;
+  return [
+    out.length ? niceDate(out[out.length - 1].release_date) : h('span', { class: 'muted' }, 'Nothing yet'),
+    next ? h('span', { class: 'sub' }, `Next: ${niceDate(next.release_date)}`) : null,
+  ];
 }
 
 function listsTab(school) {
@@ -676,7 +686,7 @@ function listsTab(school) {
       : h(
           'div',
           { class: 'panel table lists-table', role: 'list', 'aria-label': 'Spelling lists' },
-          h('div', { class: 'thead', 'aria-hidden': 'true' }, h('span', {}, 'List'), h('span', {}, 'Code for parents'), h('span', {}, 'Latest words'), h('span', {})),
+          h('div', { class: 'thead', 'aria-hidden': 'true' }, h('span', {}, 'List'), h('span', {}, 'Code for parents'), h('span', {}, 'Details'), h('span', {}, 'Last published'), h('span', {})),
           state.lists.map((list) =>
             h(
               'div',
@@ -686,7 +696,8 @@ function listsTab(school) {
                 { class: 'trow row-link', onclick: () => open(list) },
                 h('span', { class: 'name' }, list.name),
                 h('span', { class: 'code', 'data-label': 'Code' }, showCode(list.code)),
-                h('span', { 'data-label': 'Latest words' }, latestWords(list.id)),
+                h('span', { 'data-label': 'Details' }, listDetails(list.id)),
+                h('span', { 'data-label': 'Last published' }, lastPublished(list.id)),
                 h('span', { class: 'end go', 'aria-hidden': 'true' }, '›'),
               ),
             ),
@@ -925,7 +936,7 @@ function setCard(set, isSent) {
     h('span', { class: 'week' }, set.title || 'Words'),
     h('span', { 'data-label': 'Goes out' }, niceDate(set.release_date), set.test_date ? h('span', { class: 'sub' }, `Test ${niceDate(set.test_date)}`) : null),
     h('span', { class: 'words' }, set.words.join(', ')),
-    h('span', {}, h('span', { class: isSent ? 'chip sent' : 'chip' }, isSent ? 'Sent' : 'Scheduled')),
+    h('span', {}, h('span', { class: isSent ? 'chip sent' : 'chip' }, isSent ? 'Published' : 'Scheduled')),
     h(
       'details',
       { class: 'menu' },
