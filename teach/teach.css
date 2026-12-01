@@ -91,7 +91,7 @@ a { color: var(--blue); }
 .teach .menu summary::-webkit-details-marker { display: none; }
 .teach .menu summary:hover, .teach .menu[open] summary { background: var(--ground); color: var(--ink); }
 .teach .menu summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.teach .menu-items { position: absolute; right: 0; top: 44px; z-index: 5; min-width: 168px; background: #fff; border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 6px 20px rgba(20, 33, 61, 0.12); padding: 4px; display: flex; flex-direction: column; }
+.teach .menu-items { position: absolute; right: 0; top: 44px; z-index: 5; min-width: 168px; background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 4px; display: flex; flex-direction: column; }
 .teach .menu-items button { background: none; border: 0; text-align: left; padding: 0 12px; min-height: 40px; border-radius: 4px; color: var(--ink); font-weight: 500; }
 .teach .menu-items button:hover { background: var(--ground); }
 .teach .menu-items button.danger { color: var(--danger); }
