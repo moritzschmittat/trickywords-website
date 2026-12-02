@@ -861,11 +861,15 @@ function renderList(list) {
       h(
         'aside',
         { class: 'panel pad handout' },
-        h('h2', {}, 'Code for parents'),
-        h('p', { class: 'bigcode' }, showCode(list.code)),
         qrFor(link),
-        h('p', { class: 'small muted' }, 'Parents type it into the Tricky Words app, or scan the QR code, and receive every set on its date. It is one way: you cannot see who uses the list.'),
-        h('button', { class: 'btn quiet', onclick: () => printNode('note', parentNote(list), noteFileName(list)) }, 'Print a note for parents'),
+        h(
+          'div',
+          { class: 'handout-text' },
+          h('h2', {}, 'Code for parents'),
+          h('p', { class: 'bigcode' }, showCode(list.code)),
+          h('p', { class: 'small muted' }, 'Parents type it into the Tricky Words app, or scan the QR code, and receive every set on its date. It is one way: you cannot see who uses the list.'),
+          h('button', { class: 'btn quiet', onclick: () => printNode('note', parentNote(list), noteFileName(list)) }, 'Print a note for parents'),
+        ),
       ),
     ),
   );

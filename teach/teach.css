@@ -82,7 +82,7 @@ a { color: var(--blue); }
 .teach .code { font-weight: 600; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .teach .end { text-align: right; }
 
-.teach .columns { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+.teach .columns { display: flex; flex-direction: column; gap: 24px; }
 .teach .main-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 .teach .sets-table .thead, .teach .sets-table .trow { grid-template-columns: 76px 130px minmax(0, 1fr) 96px 44px; align-items: start; }
 /* The dots sit in a 40px button; pulling it left by its inner gap lines the dots up with the column heading. */
@@ -107,6 +107,11 @@ a { color: var(--blue); }
 .teach .qr { width: 132px; height: 132px; background: #fff; padding: 6px; border-radius: 6px; border: 1px solid var(--rule); }
 .teach .qr svg { display: block; width: 100%; height: 100%; }
 .teach .handout .btn { align-self: flex-start; }
+/* The code card sits under the sets, full width: QR code on the left, the code and the note beside it. */
+.teach .panel.pad.handout { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-items: center; }
+.teach .handout-text { display: flex; flex-direction: column; gap: 10px; max-width: 60ch; }
+.teach .handout-text h2, .teach .handout-text p { margin: 0; }
+@media (max-width: 560px) { .teach .panel.pad.handout { grid-template-columns: minmax(0, 1fr); row-gap: 16px; } }
 
 /* School settings: the name on the left, the control on the right */
 .teach .settings { display: flex; flex-direction: column; margin-top: -24px; }
@@ -133,7 +138,6 @@ a { color: var(--blue); }
   .teach { padding: 24px 20px; }
   .teach .columns, .teach .setting, .teach .two { grid-template-columns: minmax(0, 1fr); }
   .teach .setting { gap: 12px; }
-  .teach .handout { order: -1; }
   .teach .table .thead { display: none; }
   .teach .lists-table .trow, .teach .sets-table .trow { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .teach .table [data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-weight: 400; letter-spacing: 0; }
