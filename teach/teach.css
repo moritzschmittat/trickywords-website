@@ -148,6 +148,8 @@ a { color: var(--blue); }
 
 @page { margin: 12mm; }
 @page note { margin: 0; }
+@page sheet { margin: 0; }
+@page slips { margin: 0; }
 @media print {
   .no-print, .teach > *:not(.print-only) { display: none !important; }
   body { background: #fff; display: block; font-family: "Public Sans", system-ui, sans-serif; }
@@ -170,6 +172,11 @@ a { color: var(--blue); }
   .print-note ol li + li { margin-top: 12px; }
   .print-note .one-way { max-width: 480px; margin: 26px 0 18px; font-size: 16px; line-height: 1.45; }
 
+  /* Sheet and slips also print with no page margin, so the browser adds no date, title or address
+     lines. The space round the edge comes from padding instead, with extra room at the top. */
+  .print-sheet { page: sheet; padding: 28mm 16mm 14mm; }
+  .print-slips { page: slips; padding: 10mm 12mm; }
+  .print-sheet .sheet-school { font-size: 16px; font-weight: 600; color: #444; margin: 0 0 4px; }
   .print-sheet h1 { font-size: 30px; margin: 0; }
   .print-sheet .sheet-sub { font-size: 18px; margin: 4px 0 14px; }
   .print-sheet table { width: 100%; border-collapse: collapse; }

@@ -893,11 +893,12 @@ function parentNote(list) {
 }
 
 /** "ForParents_OakfieldPrimarySchool_Year3Oak": what the browser offers as the PDF's file name. */
-function noteFileName(list) {
+function printFileName(prefix, list, set) {
   const school = state.schools.find((x) => x.id === state.schoolId);
   const squash = (text) => (text || '').normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '');
-  return ['ForParents', squash(school?.name), squash(list.name)].filter(Boolean).join('_');
+  return [prefix, squash(school?.name), squash(list.name), squash(set?.title)].filter(Boolean).join('_');
 }
+const noteFileName = (list) => printFileName('ForParents', list);
 
 /** A test date is shown up to and including the day of the test, never after it. */
 const testAhead = (set) => Boolean(set.test_date) && set.test_date >= today();
@@ -905,7 +906,9 @@ const setCaption = (set) => [set.title, testAhead(set) ? `Test ${niceDate(set.te
 
 /** One set of words as a practice sheet: the word, then room to write it three times. */
 function setSheet(list, set) {
+  const school = state.schools.find((x) => x.id === state.schoolId);
   return [
+    school?.name ? h('p', { class: 'sheet-school' }, school.name) : null,
     h('h1', {}, list.name),
     h('p', { class: 'sheet-sub' }, setCaption(set) || 'Spelling words'),
     h(
@@ -955,8 +958,8 @@ function setCard(set, isSent) {
         'div',
         { class: 'menu-items' },
         h('button', { onclick: () => { state.editing = set.id; state.problem = null; render(); } }, 'Edit'),
-        h('button', { onclick: (e) => { e.target.closest('details').open = false; printNode('sheet', setSheet(currentList(), set)); } }, 'Print sheet'),
-        h('button', { onclick: (e) => { e.target.closest('details').open = false; printNode('slips', setSlips(currentList(), set)); } }, 'Print slips'),
+        h('button', { onclick: (e) => { e.target.closest('details').open = false; printNode('sheet', setSheet(currentList(), set), printFileName('Spellings', currentList(), set)); } }, 'Print sheet'),
+        h('button', { onclick: (e) => { e.target.closest('details').open = false; printNode('slips', setSlips(currentList(), set), printFileName('Slips', currentList(), set)); } }, 'Print slips'),
         h('button', {
           class: 'danger',
           onclick: (e) => {
