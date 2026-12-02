@@ -54,3 +54,6 @@
 .view.with-last .headline { margin-bottom: auto; }
 @keyframes settle { from { transform: translateY(18vh) scale(1.5); opacity: 0.4; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .last { animation: none; } }
+
+/* Spelling words must show every letter: never join letters such as "fi" or "fl". */
+html, body { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }

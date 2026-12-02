@@ -293,3 +293,6 @@ h1, h2, h3, .button, .brand, .site-nav a, .offer, .ladder strong, .ladder .dot, 
 h1, h2, h3, .button, .brand, .site-nav a, .offer strong, .ladder strong, .ladder .dot, .screen-ways strong, .questions summary, .tv-sheet, .tv-tick, .step .num, .letters span, .note .tick { font-weight: 500; }
 .offer { font-family: var(--body); font-weight: 400; }
 .offer strong { font-family: var(--display); }
+
+/* Spelling words must show every letter: never join letters such as "fi" or "fl". */
+html, body { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }
