@@ -289,3 +289,7 @@ h1, h2, h3, .button, .brand, .site-nav a, .offer, .ladder strong, .ladder .dot, 
 .offer { max-width: 32ch; }
 .shot .phone { width: 176px; }
 .shot::before { width: 230px; height: 230px; }
+/* Rounded font at medium weight everywhere (Dec 2026) */
+h1, h2, h3, .button, .brand, .site-nav a, .offer strong, .ladder strong, .ladder .dot, .screen-ways strong, .questions summary, .tv-sheet, .tv-tick, .step .num, .letters span, .note .tick { font-weight: 500; }
+.offer { font-family: var(--body); font-weight: 400; }
+.offer strong { font-family: var(--display); }
