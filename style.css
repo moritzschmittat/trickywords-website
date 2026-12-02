@@ -236,3 +236,56 @@ p { margin: 0; }
 .photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 44px; }
 .screen-band .photo figcaption, .closing .photo figcaption { color: var(--ink); opacity: 0.75; }
 @media (max-width: 700px) { .photo-pair { grid-template-columns: 1fr; gap: 24px; } }
+
+/* ===== One system (Dec 2026): Public Sans for text, Fredoka for headings, nothing tilted but the hero, two radii, one border, four backgrounds ===== */
+@font-face { font-family: "Public Sans"; src: url("/fonts/public-sans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --r-s: 12px; --r-l: 18px; --pale: #E6F5FF; --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --display: "Fredoka", "Trebuchet MS", sans-serif; }
+body { font-family: var(--body); font-size: 18px; line-height: 1.55; }
+h1, h2, h3, .button, .brand, .site-nav a, .offer, .ladder strong, .ladder .dot, .screen-ways strong, .questions summary, .tv-sheet, .tv-tick, .step .num { font-family: var(--display); }
+/* type scale: 15 / 18 / 20, headings 20 / 26 / 40 / 60 */
+.hero h1, .hero h1.two-line, .school-hero h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.02; }
+.hero .lead { font-size: 20px; font-weight: 400; line-height: 1.5; max-width: 34ch; }
+.band h2 { font-size: clamp(30px, 4vw, 40px); }
+.band .sub, .feature p, .closing .sub { font-size: 18px; }
+.band .sub { font-size: 20px; }
+.feature h3 { font-size: 26px; }
+.feature p { font-size: 18px; margin-top: 8px; }
+.step h3, .fact h3 { font-size: 20px; }
+.step .num { font-size: 26px; font-weight: 700; }
+.step p, .fact p, .screen-ways li, .questions details p, .status-note, .closing .help { font-size: 18px; }
+.screen-ways strong, .questions summary, .ladder strong { font-size: 20px; }
+.ladder span.small, .feature .small-note, .screen-band .offer, .offer, .site-footer, .photo figcaption { font-size: 15px; }
+.doc h2 { font-size: 26px; }
+.doc .lead { font-size: 20px; }
+/* nothing tilted, except the phone and note in the header */
+.step:nth-child(n), .offer, .photo.tilt-l img, .photo.tilt-r img, .shot .phone, .sticker, .browser, .shot-web.paper, .screen-art .tv-phone { transform: none; }
+/* one frame, two corner sizes, one border */
+.button, .offer, .status-note, .questions details, .note, .tv-glass, .site-header img { border-radius: var(--r-s); }
+.step, .fact, .photo img, .shot-web, .shot-web.paper, .browser, .tv, .tv-sheet, .doc .card { border-radius: var(--r-l); }
+.browser, .shot-web, .shot-web.paper, .tv-sheet { border: 3px solid var(--navy); }
+.ladder .dot, .tv-tick { border-width: 3px; }
+.offer { border: 0; }
+/* phones: one quiet backdrop, no stickers */
+.shot::before { background: var(--pale); opacity: 1; border-radius: 50%; width: 250px; height: 250px; }
+.screen-band .shot::before, .school-teaser .shot::before { background: #fff; }
+.sticker { display: none; }
+.shot .phone { width: 190px; }
+.feature { padding: 18px 0; gap: 48px; grid-template-columns: 260px 1fr; }
+.feature.flip { grid-template-columns: 1fr 260px; }
+.feature.wide { grid-template-columns: 1.15fr 1fr; padding: 26px 0; }
+.feature.wide.flip { grid-template-columns: 1fr 1.15fr; }
+/* four backgrounds: cream, pale blue, navy, header blue */
+.school-teaser, .school-features { background: var(--pale); }
+.school-features { background: var(--paper); }
+.closing { background: var(--blue); }
+.closing h2, .closing .sub, .closing .help, .closing .help a { color: #fff; }
+.closing .photo figcaption { color: #fff; opacity: 0.8; }
+.closing .photo img { border-color: #fff; }
+.band { padding: 64px 0; }
+/* text pages line up with the header */
+.doc { max-width: 1020px; }
+.doc > * { max-width: 720px; }
+@media (max-width: 820px) { .feature, .feature.flip { grid-template-columns: 1fr; } }
+.offer { max-width: 32ch; }
+.shot .phone { width: 176px; }
+.shot::before { width: 230px; height: 230px; }

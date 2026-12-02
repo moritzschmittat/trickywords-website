@@ -1,4 +1,4 @@
-// The web version of "Use as a screen" in the Tricky Words app.
+// The web version of "Use as second screen" in the Tricky Words app.
 // It tunes in to the phone's broadcast by code and only ever displays.
 import { RealtimeClient } from '/screen/realtime.js';
 
@@ -104,7 +104,7 @@ function draw(state, link, last) {
   const showingWord = state.phase === 'result' || state.phase === 'copy' || state.phase === 'reveal' || state.phase === 'class';
   if ((!link.connected || !link.hostPresent) && !showingWord) {
     view.append(el('p', 'headline', link.connected ? 'Waiting for the phone' : 'Connecting…'));
-    view.append(el('p', 'hint', link.connected ? 'In the app, tap "Second screen" to start sharing.' : 'Check the internet connection.'));
+    view.append(el('p', 'hint', link.connected ? 'In the app, tap "Share to second screen" to start sharing.' : 'Check the internet connection.'));
     return;
   }
   if (state.phase === 'waiting') {
