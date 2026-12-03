@@ -170,8 +170,11 @@ a { color: var(--blue); }
   .print-note .note-school { font-size: 20px; font-weight: 600; margin-bottom: 10px; }
   .print-note h1 { font-size: 40px; }
   .print-note .note-sub { font-size: 17px; margin-top: 12px; }
-  .print-note .qr { width: 220px; height: 220px; margin: 26px auto 14px; }
-  .print-note .bigcode { font-size: 64px; line-height: 1; margin-bottom: 26px; }
+  .print-note .qr { width: 200px; height: 200px; margin: 22px auto 12px; }
+  .print-note .store-qrs { display: flex; justify-content: center; gap: 36px; margin: 12px 0 4px; }
+  .print-note .store-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; }
+  .print-note .qr.small { width: 88px; height: 88px; margin: 0; padding: 4px; }
+  .print-note .bigcode { font-size: 60px; line-height: 1; margin-bottom: 22px; }
   .print-note ol { max-width: 500px; padding: 0; list-style-position: inside; font-size: 20px; line-height: 1.3; }
   .print-note ol li + li { margin-top: 12px; }
   .print-note .one-way { max-width: 480px; margin: 26px 0 18px; font-size: 16px; line-height: 1.45; }

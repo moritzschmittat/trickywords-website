@@ -7,6 +7,8 @@ const SUPABASE_URL = 'https://iqslfmttpqougzmvtotn.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_eMk34Jl0GUfpTH88B_dPYA_5yBHK1rE';
 const PAGE_URL = `${location.origin}/teach/`;
 const PARENT_URL = 'https://trickywords.uk/list/?code=';
+const APP_STORE_URL = 'https://apps.apple.com/app/id6763272480';
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=uk.schmittat.trickywords';
 const MAX_WORDS = 40;
 const MAX_WORD_LENGTH = 40;
 
@@ -799,11 +801,11 @@ function schoolTab(school) {
   ];
 }
 
-function qrFor(text) {
+function qrFor(text, label = 'QR code for parents', className = 'qr') {
   const qr = qrcode(0, 'M');
   qr.addData(text);
   qr.make();
-  const box = h('div', { class: 'qr', role: 'img', 'aria-label': 'QR code for parents' });
+  const box = h('div', { class: className, role: 'img', 'aria-label': label });
   box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); // made by the library from our own link
   return box;
 }
@@ -887,8 +889,18 @@ function parentNote(list) {
     h(
       'ol',
       {},
-      h('li', {}, 'Install Tricky Words from the App Store (iPhone) or Google Play (Android).'),
-      h('li', {}, 'Scan the QR code with your phone’s camera, or open Words in the app, choose “Words from school” and type the code.'),
+      h(
+        'li',
+        {},
+        'Install Tricky Words from the App Store (iPhone) or Google Play (Android).',
+        h(
+          'span',
+          { class: 'store-qrs' },
+          h('span', { class: 'store-qr' }, qrFor(APP_STORE_URL, 'QR code for Tricky Words on the App Store', 'qr small'), h('span', {}, 'iPhone: App Store')),
+          h('span', { class: 'store-qr' }, qrFor(PLAY_STORE_URL, 'QR code for Tricky Words on Google Play', 'qr small'), h('span', {}, 'Android: Google Play')),
+        ),
+      ),
+      h('li', {}, 'Scan the big QR code at the top with your phone’s camera, or open Words in the app, choose “Words from school” and type the code.'),
       h('li', {}, 'Practise a few minutes a day. New words appear on the day they are set.'),
     ),
     h('p', { class: 'one-way' }, 'One way only: your phone downloads the words from the school’s list. The school cannot see who uses the app or how your child is doing.'),
