@@ -296,3 +296,7 @@ h1, h2, h3, .button, .brand, .site-nav a, .offer strong, .ladder strong, .ladder
 
 /* Spelling words must show every letter: never join letters such as "fi" or "fl". */
 html, body { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }
+
+/* Both store buttons side by side, wrapping on narrow screens */
+.stores { display: inline-flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: inherit; }
+.closing .stores { justify-content: center; }
