@@ -318,7 +318,8 @@ html, body { font-variant-ligatures: none; font-feature-settings: "liga" 0, "cli
 .shots-row .cap strong { color: var(--navy); font-weight: 600; }
 .shots-row.mixed .pic { height: 500px; width: 100%; display: flex; align-items: center; justify-content: center; }
 .shots-row.mixed .shot-web { width: 100%; }
-.shots-row.mixed .card-shot { width: 250px; }
+.shots-row.mixed .card-shot { width: 260px; }
+.shots-row.mixed .shot-web.tall { width: 210px; }
 @media (max-width: 820px) { .shots-row { grid-template-columns: 1fr; gap: 36px; } .shots-row .phone { width: 210px; } .shots-row.mixed .pic, .shots-row .photo-slot { height: auto; } }
 .steps-note { margin-top: 30px; font-size: 18px; color: var(--muted); max-width: 60ch; }
 .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 30px; }
