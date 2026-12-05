@@ -1,7 +1,7 @@
 /* The teacher section. A staff tool: plain type, thin lines, one accent colour.
    It does not load the public site's stylesheet. */
 @font-face { font-family: "Public Sans"; src: url("/fonts/public-sans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: "Patrick Hand"; src: url("/fonts/patrick-hand.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Andika"; src: url("/fonts/andika.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 :root { --ink: #14213D; --muted: #5B6475; --rule: #D5DBE5; --field: #AEB7C6; --blue: #0157C4; --blue-dark: #01479F; --ground: #F3F5F8; --danger: #B42318; }
 [hidden] { display: none !important; }
@@ -190,7 +190,7 @@ a { color: var(--blue); }
   .print-sheet th { text-align: left; font-size: 14px; font-weight: 600; padding: 4px 8px; border-bottom: 2px solid #000; }
   .print-sheet td { border-bottom: 1px solid #999; border-right: 1px solid #ccc; height: 11mm; padding: 0 8px; width: 25%; }
   .print-sheet td:last-child { border-right: 0; }
-  .print-sheet td.w { font-family: "Patrick Hand", "Comic Sans MS", cursive; font-size: 24px; }
+  .print-sheet td.w { font-family: "Andika", "Comic Sans MS", sans-serif; font-size: 24px; }
   .print-sheet tr { break-inside: avoid; }
   .print-sheet .sheet-foot { font-size: 13px; margin-top: 10px; color: #444; }
 
@@ -200,7 +200,7 @@ a { color: var(--blue); }
   .slips-4 .slip { height: 128mm; }
   .slip strong { font-size: 15px; }
   .slip .slip-sub { font-size: 12px; color: #444; margin-bottom: 2mm; }
-  .slip ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 6mm; font-family: "Patrick Hand", "Comic Sans MS", cursive; font-size: 19px; line-height: 1.22; }
+  .slip ul { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 6mm; font-family: "Andika", "Comic Sans MS", sans-serif; font-size: 19px; line-height: 1.22; }
   .slip li { margin: 0; break-inside: avoid; }
 }
 
@@ -209,7 +209,7 @@ a { color: var(--blue); }
 .teach .main-col form .row, .teach form:has(#list-name) .row { justify-content: flex-end; }
 .teach .main-col form .row .btn:not(.quiet), .teach form:has(#list-name) .row .btn:not(.quiet) { order: 2; }
 
-/* Spelling words must show every letter: no joined "fi", "fl" or "ll" (Patrick Hand joins them). */
+/* Spelling words must show every letter: no joined "fi", "fl" or "ll" (some handwriting fonts join them). */
 html, body, .print-only, .print-only * { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }
 
 /* Full width (Dec 2026) */
