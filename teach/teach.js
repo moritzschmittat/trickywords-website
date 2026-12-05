@@ -900,7 +900,7 @@ function parentNote(list) {
           h('span', { class: 'store-qr' }, qrFor(PLAY_STORE_URL, 'QR code for Tricky Words on Google Play', 'qr small'), h('span', {}, 'Android: Google Play')),
         ),
       ),
-      h('li', {}, 'Scan the big QR code at the top with your phone’s camera, or open Words in the app, choose “Words from school” and type the code.'),
+      h('li', {}, 'Scan the big QR code at the top with your phone’s camera, or tap the Word Manager icon (the book) at the top of the app, choose “Words from school” and type the code.'),
       h('li', {}, 'Practise a few minutes a day. New words appear on the day they are set.'),
     ),
     h('p', { class: 'one-way' }, 'One way only: your phone downloads the words from the school’s list. The school cannot see who uses the app or how your child is doing.'),
