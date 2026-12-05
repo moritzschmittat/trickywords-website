@@ -164,6 +164,8 @@ function tuneIn(code) {
     else if (state.phase === 'copy' && state.missed) play('incorrect');
     if (state.phase === 'result') last = { word: state.word, outcome: state.outcome };
     else if (state.phase === 'class') last = { word: state.word, outcome: 'again' };
+    // A new word that was shown and copied stays up as the last word, like one the child knew.
+    else if (state.phase === 'copy' && !state.missed) last = { word: state.word, outcome: 'correct' };
     else if (state.phase !== 'writing') last = null;
     draw(shown, link, last);
   };
