@@ -172,14 +172,16 @@ function tuneIn(code) {
     else if (state.phase === 'class') last = { word: state.word, outcome: 'again' };
     // A new word that was shown and copied stays up as the last word, like one the child knew.
     else if (state.phase === 'copy' && !state.missed) last = { word: state.word, outcome: 'correct' };
-    else if (state.phase !== 'writing') last = null;
+    // A mark the parent took back: the word does not stay up as the last word.
+    else if (state.phase !== 'writing' || state.undo) last = null;
     draw(shown, link, last);
   };
   // A correct word stays up for a moment even if the phone has already moved on.
   const receive = (state) => {
     // Another word to show (the next marked word, or one to copy) does not wait.
     const showsWord = ['result', 'copy', 'reveal', 'class'].includes(state.phase);
-    const held = (shown.phase === 'result' || shown.phase === 'class') && !showsWord;
+    const undone = state.phase === 'writing' && state.undo === true;
+    const held = (shown.phase === 'result' || shown.phase === 'class') && !showsWord && !undone;
     const wait = held ? Math.max(0, holdMs - (Date.now() - shownAt)) : 0;
     clearTimeout(timer);
     if (wait === 0) show(state);
