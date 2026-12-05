@@ -21,6 +21,8 @@
 .chip { font: 600 15px "Fredoka", sans-serif; color: inherit; background: rgba(255, 255, 255, 0.16); border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; }
 .chip:hover { background: rgba(255, 255, 255, 0.28); }
 .chip:focus-visible { outline: 3px solid var(--pencil); outline-offset: 2px; }
+/* Full screen shows only the stage, so it carries the page's blue itself. */
+.stage:fullscreen, .stage:fullscreen::backdrop { background: radial-gradient(120% 90% at 70% 10%, var(--sky) 0%, var(--blue) 55%, #0850C4 100%); color: #fff; }
 .stage:fullscreen .stage-bar, .stage.quiet .stage-bar { opacity: 0.35; }
 .stage:fullscreen .stage-bar:hover, .stage.quiet .stage-bar:hover, .stage-bar:focus-within { opacity: 1; }
 

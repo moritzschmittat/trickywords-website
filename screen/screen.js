@@ -108,8 +108,8 @@ function draw(state, link, last) {
   view.classList.toggle('with-last', false);
   const showingWord = state.phase === 'result' || state.phase === 'copy' || state.phase === 'reveal' || state.phase === 'class';
   if ((!link.connected || !link.hostPresent) && !showingWord) {
-    view.append(el('p', 'headline', link.connected ? 'Waiting for the phone' : 'Connecting…'));
-    view.append(el('p', 'hint', link.connected ? 'In the app, tap "Share to second screen" to start sharing.' : 'Check the internet connection.'));
+    view.append(el('p', 'headline', link.connected ? 'Waiting for the app' : 'Connecting…'));
+    view.append(el('p', 'hint', link.connected ? 'In the app, tap the screen icon and choose "Send to second screen".' : 'Check the internet connection.'));
     return;
   }
   if (state.phase === 'waiting') {
