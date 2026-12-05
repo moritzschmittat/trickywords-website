@@ -9,7 +9,12 @@ const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CODE_LENGTH = 6;
 // How long a correct word stays full size. After that it moves to a
 // "Last word" line at the top, so a slow checker can still see it.
+// The app can set this time (in seconds) on its "Send to second screen" page.
+// Older versions of the app send no time: they get this one.
 const RESULT_HOLD_MS = 3500;
+/** The time the app asked for, in milliseconds. Anything odd falls back to the usual time. */
+const holdFor = (seconds) =>
+  typeof seconds === 'number' && Number.isFinite(seconds) ? Math.min(20, Math.max(2, seconds)) * 1000 : RESULT_HOLD_MS;
 const HOST_SILENCE_MS = 15000;
 
 const $ = (id) => document.getElementById(id);
@@ -152,6 +157,7 @@ function tuneIn(code) {
   let pending = null;
   let timer = null;
   let lastSeq = -1;
+  let holdMs = RESULT_HOLD_MS;
   /** The last correct word, kept in view while the next one is written. */
   let last = null;
   let lastHeard = Date.now();
@@ -171,7 +177,10 @@ function tuneIn(code) {
   };
   // A correct word stays up for a moment even if the phone has already moved on.
   const receive = (state) => {
-    const wait = shown.phase === 'result' || shown.phase === 'class' ? Math.max(0, RESULT_HOLD_MS - (Date.now() - shownAt)) : 0;
+    // Another word to show (the next marked word, or one to copy) does not wait.
+    const showsWord = ['result', 'copy', 'reveal', 'class'].includes(state.phase);
+    const held = (shown.phase === 'result' || shown.phase === 'class') && !showsWord;
+    const wait = held ? Math.max(0, holdMs - (Date.now() - shownAt)) : 0;
     clearTimeout(timer);
     if (wait === 0) show(state);
     else { pending = state; timer = setTimeout(() => { const next = pending; pending = null; show(next); }, wait); }
@@ -190,6 +199,7 @@ function tuneIn(code) {
     .on('broadcast', { event: 'state' }, ({ payload }) => {
       lastHeard = Date.now();
       if (!isScreenMessage(payload)) return;
+      holdMs = holdFor(payload.hold);
       if (payload.seq === lastSeq) { if (!link.hostPresent) refresh(); return; }
       lastSeq = payload.seq;
       link.hostPresent = true;
