@@ -32,7 +32,6 @@
 
 /* The word itself: on paper, as big as fits */
 .sheet { width: min(92vw, 1700px); background-color: var(--paper); color: var(--ink); border-radius: clamp(18px, 3vw, 44px); border: clamp(4px, 0.5vw, 8px) solid var(--navy); box-shadow: 0 clamp(8px, 1.2vw, 18px) 0 var(--navy); padding: clamp(18px, 5vh, 70px) clamp(16px, 3vw, 60px); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.sheet.ruled { background-image: repeating-linear-gradient(transparent 0 calc(var(--line, 90px) - 3px), var(--rule) calc(var(--line, 90px) - 3px) var(--line, 90px)); }
 .word { font-weight: 700; line-height: 1.05; white-space: nowrap; font-size: 200px; letter-spacing: 0.01em; }
 .tick { width: clamp(70px, 16vh, 190px); height: clamp(70px, 16vh, 190px); border-radius: 50%; background: var(--tick); border: clamp(4px, 0.6vw, 9px) solid #fff; display: grid; place-items: center; font-size: clamp(40px, 10vh, 120px); font-weight: 700; line-height: 1; animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .tick.gold { background: var(--pencil); color: var(--navy); }
