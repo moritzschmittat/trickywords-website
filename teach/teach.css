@@ -211,3 +211,7 @@ a { color: var(--blue); }
 
 /* Spelling words must show every letter: no joined "fi", "fl" or "ll" (Patrick Hand joins them). */
 html, body, .print-only, .print-only * { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0, "dlig" 0; }
+
+/* Full width (Dec 2026) */
+.teach .lead { max-width: none; }
+.teach form.panel.pad { max-width: none; }

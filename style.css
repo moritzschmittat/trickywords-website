@@ -331,3 +331,9 @@ html, body { font-variant-ligatures: none; font-feature-settings: "liga" 0, "cli
 /* Header phone stands on its own (no exercise-book note) */
 .hero-art { padding: 0 0 20px; }
 @media (max-width: 820px) { .hero-art { padding: 0 0 10px; } }
+
+/* Full width (Dec 2026): text, questions and documents use the whole column */
+.doc > * { max-width: none; }
+.questions details { max-width: none; }
+.band .sub, .steps-note { max-width: none; }
+.site-footer .inner { line-height: 1.7; }
