@@ -327,3 +327,7 @@ html, body { font-variant-ligatures: none; font-feature-settings: "liga" 0, "cli
 .screen-band .sub + .sub { margin-top: 10px; }
 .home-faq { background: var(--paper); }
 .questions .inner > p.more { margin-top: 22px; font-size: 18px; }
+
+/* Header phone stands on its own (no exercise-book note) */
+.hero-art { padding: 0 0 20px; }
+@media (max-width: 820px) { .hero-art { padding: 0 0 10px; } }
