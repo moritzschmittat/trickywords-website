@@ -1,8 +1,8 @@
 name: Deploy to SiteGround
 
 # Copies the site to SiteGround (London) over SSH after every push to main.
-# Needs two repository secrets: SG_SSH_KEY and SG_SSH_PASSPHRASE.
-# Host, user, port and the sites to deploy to are repository variables.
+# Needs three repository secrets: SG_SSH_KEY, SG_SSH_PASSPHRASE and SG_USER.
+# SG_TARGETS lists the SiteGround sites to copy to, separated by spaces.
 
 on:
   push:
@@ -19,10 +19,10 @@ jobs:
     env:
       SG_SSH_KEY: ${{ secrets.SG_SSH_KEY }}
       SG_SSH_PASSPHRASE: ${{ secrets.SG_SSH_PASSPHRASE }}
-      SG_HOST: ${{ vars.SG_HOST }}
-      SG_USER: ${{ vars.SG_USER }}
-      SG_PORT: ${{ vars.SG_PORT }}
-      SG_TARGETS: ${{ vars.SG_TARGETS }}
+      SG_USER: ${{ secrets.SG_USER }}
+      SG_HOST: gukm1068.siteground.biz
+      SG_PORT: "18765"
+      SG_TARGETS: preview.trickywords.uk
     steps:
       - name: Skip until the key is set
         if: env.SG_SSH_KEY == ''
