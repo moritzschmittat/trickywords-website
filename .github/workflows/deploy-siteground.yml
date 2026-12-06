@@ -1,0 +1,64 @@
+name: Deploy to SiteGround
+
+# Copies the site to SiteGround (London) over SSH after every push to main.
+# Needs two repository secrets: SG_SSH_KEY and SG_SSH_PASSPHRASE.
+# Host, user, port and the sites to deploy to are repository variables.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-siteground
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SG_SSH_KEY: ${{ secrets.SG_SSH_KEY }}
+      SG_SSH_PASSPHRASE: ${{ secrets.SG_SSH_PASSPHRASE }}
+      SG_HOST: ${{ vars.SG_HOST }}
+      SG_USER: ${{ vars.SG_USER }}
+      SG_PORT: ${{ vars.SG_PORT }}
+      SG_TARGETS: ${{ vars.SG_TARGETS }}
+    steps:
+      - name: Skip until the key is set
+        if: env.SG_SSH_KEY == ''
+        run: echo "No SG_SSH_KEY secret yet, nothing deployed."
+
+      - uses: actions/checkout@v4
+        if: env.SG_SSH_KEY != ''
+
+      - name: Put the site together
+        if: env.SG_SSH_KEY != ''
+        run: |
+          mkdir _site
+          tar --exclude=./.git --exclude=./.github --exclude=./_site --exclude=./deploy \
+              --exclude=./CNAME --exclude=./README.md --exclude=./.nojekyll -cf - . | tar -xf - -C _site
+          cp deploy/htaccess _site/.htaccess
+
+      - name: Unlock the key
+        if: env.SG_SSH_KEY != ''
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SG_SSH_KEY" > ~/.ssh/sg_key
+          chmod 600 ~/.ssh/sg_key
+          ssh-keygen -p -P "$SG_SSH_PASSPHRASE" -N "" -f ~/.ssh/sg_key > /dev/null
+
+      - name: Copy to SiteGround
+        if: env.SG_SSH_KEY != ''
+        run: |
+          for site in $SG_TARGETS; do
+            echo "Deploying to $site"
+            rm -f _site/robots.txt
+            case "$site" in preview.*) printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt ;; esac
+            rsync -az --delete --exclude='.well-known' \
+              -e "ssh -i $HOME/.ssh/sg_key -p $SG_PORT -o StrictHostKeyChecking=accept-new" \
+              _site/ "$SG_USER@$SG_HOST:www/$site/public_html/"
+          done
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/sg_key

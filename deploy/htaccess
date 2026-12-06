@@ -1,0 +1,23 @@
+# Tricky Words website on SiteGround (London). Copied to .htaccess on deploy.
+
+# Updates should show within minutes, as they did on GitHub Pages.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 10 minutes"
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Cache-Control "max-age=600"
+</IfModule>
+
+RewriteEngine On
+
+# Always HTTPS.
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# www goes to the bare domain.
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+# Nothing to list.
+Options -Indexes
