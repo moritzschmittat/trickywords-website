@@ -22,7 +22,7 @@ jobs:
       SG_USER: ${{ secrets.SG_USER }}
       SG_HOST: gukm1068.siteground.biz
       SG_PORT: "18765"
-      SG_TARGETS: preview.trickywords.uk
+      SG_TARGETS: trickywords.uk
     steps:
       - name: Skip until the key is set
         if: env.SG_SSH_KEY == ''
@@ -47,7 +47,6 @@ jobs:
           printf '%s\n' "$SG_SSH_KEY" | tr -d '\r' > ~/.ssh/sg_key
           chmod 600 ~/.ssh/sg_key
           pass="$(printf '%s' "$SG_SSH_PASSPHRASE" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
-          echo "Key starts: $(head -1 ~/.ssh/sg_key | cut -c1-36), lines: $(wc -l < ~/.ssh/sg_key), passphrase length: ${#pass}"
           ssh-keygen -p -P "$pass" -N "" -f ~/.ssh/sg_key > /dev/null
 
       - name: Copy to SiteGround
