@@ -43,9 +43,12 @@ jobs:
         if: env.SG_SSH_KEY != ''
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "$SG_SSH_KEY" > ~/.ssh/sg_key
+          # Pasted secrets often carry stray line ends or spaces: take them off.
+          printf '%s\n' "$SG_SSH_KEY" | tr -d '\r' > ~/.ssh/sg_key
           chmod 600 ~/.ssh/sg_key
-          ssh-keygen -p -P "$SG_SSH_PASSPHRASE" -N "" -f ~/.ssh/sg_key > /dev/null
+          pass="$(printf '%s' "$SG_SSH_PASSPHRASE" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          echo "Key starts: $(head -1 ~/.ssh/sg_key | cut -c1-36), lines: $(wc -l < ~/.ssh/sg_key), passphrase length: ${#pass}"
+          ssh-keygen -p -P "$pass" -N "" -f ~/.ssh/sg_key > /dev/null
 
       - name: Copy to SiteGround
         if: env.SG_SSH_KEY != ''
