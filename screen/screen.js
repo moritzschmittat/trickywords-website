@@ -106,6 +106,7 @@ function draw(state, link, last) {
   drawn = picture;
   view.replaceChildren();
   view.classList.toggle('with-last', false);
+  view.classList.toggle('with-step', false);
   const showingWord = state.phase === 'result' || state.phase === 'copy' || state.phase === 'reveal' || state.phase === 'class';
   if ((!link.connected || !link.hostPresent) && !showingWord) {
     view.append(el('p', 'headline', link.connected ? 'Waiting for the app' : 'Connecting…'));
@@ -126,6 +127,11 @@ function draw(state, link, last) {
       view.classList.add('with-last');
     }
     view.append(el('div', 'pencil', '✏️'), el('p', 'headline', 'Listen and write'));
+    // The app says when a correct answer to this word makes it Mastered. Parents can switch that off in the app.
+    if (state.lastStep === true) {
+      view.append(el('p', 'last-step', "★ Get this one right and it's mastered"));
+      view.classList.add('with-step');
+    }
   } else if (state.phase === 'reveal') {
     view.append(el('p', 'hint', 'Check your spelling'), sheetWith(state.word, false));
   } else if (state.phase === 'class') {

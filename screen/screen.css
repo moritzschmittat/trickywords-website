@@ -53,6 +53,9 @@
 .view.with-last { justify-content: flex-start; padding-top: 3vh; }
 .view.with-last .pencil { margin-top: auto; font-size: clamp(54px, 12vh, 150px); }
 .view.with-last .headline { margin-bottom: auto; }
+.last-step { margin: 3vh 0 0; padding: 0.4em 1em; border-radius: 999px; background: var(--pencil); color: var(--navy); font-size: clamp(18px, 3.2vw, 46px); font-weight: 700; }
+.view.with-last.with-step .headline { margin-bottom: 0; }
+.view.with-last.with-step .last-step { margin-bottom: auto; }
 @keyframes settle { from { transform: translateY(18vh) scale(1.5); opacity: 0.4; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .last { animation: none; } }
 
