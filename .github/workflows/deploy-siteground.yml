@@ -54,7 +54,7 @@ jobs:
         run: |
           for site in $SG_TARGETS; do
             echo "Deploying to $site"
-            rm -f _site/robots.txt
+            cp robots.txt _site/robots.txt
             case "$site" in preview.*) printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt ;; esac
             rsync -az --delete --exclude='.well-known' \
               -e "ssh -i $HOME/.ssh/sg_key -p $SG_PORT -o StrictHostKeyChecking=accept-new" \

@@ -364,3 +364,93 @@ html, body { font-variant-ligatures: none; font-feature-settings: "liga" 0, "cli
 @media (max-width: 420px) { .award { flex-direction: column; gap: 6px; } }
 /* Covers the hairline that a part-pixel header height leaves under the wave. */
 .hero + .band { position: relative; margin-top: -1px; background: var(--paper); }
+
+/* ===== January 2027: the pictures move (films.js), fuller header and footer ===== */
+.skip { position: absolute; left: 12px; top: -60px; z-index: 10; background: #fff; color: var(--ink); padding: 10px 16px; border-radius: var(--r-s); }
+.skip:focus { top: 12px; }
+
+/* Header: logo, three links, one button */
+.site-header .brand { display: inline-flex; align-items: center; gap: 12px; }
+.site-nav a { padding: 8px 14px; font-size: 17px; }
+.header-button { font-size: 17px; padding: 8px 18px; border-width: 2px; white-space: nowrap; }
+
+/* A film lies exactly on its still picture */
+.film { position: relative; }
+.film img, .film video { display: block; width: 100%; height: auto; }
+.film video { position: absolute; inset: 0; height: 100%; object-fit: cover; opacity: 0; }
+.film video.on { opacity: 1; }
+.phone img { margin-top: 0; }
+.phone.film, .shot-web.film, .tv-glass.film { isolation: isolate; overflow: hidden; }
+.tv-glass.film { display: block; padding: 0; }
+.hero-art { display: flex; flex-direction: column; align-items: center; }
+.school-art .browser { width: 100%; }
+.films-box { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.films-box .shot-web { width: 100%; }
+.films-button { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 22px auto 0; min-height: 40px; padding: 6px 16px; font: 500 15px var(--display); color: var(--navy); background: transparent; border: 2px solid currentColor; border-radius: 999px; cursor: pointer; }
+.films-button:hover { background: rgba(11, 42, 122, 0.07); }
+.films-button:focus-visible { outline: 3px solid var(--pencil); outline-offset: 3px; }
+.films-button[hidden] { display: flex; visibility: hidden; }
+.hero .films-button { color: #fff; }
+.hero .films-button:hover { background: rgba(255, 255, 255, 0.16); }
+.hero-art > .phone + .films-button { margin-top: 30px; }
+
+/* The television and the phone beside it */
+.screen-art { padding: 0; }
+.screen-set { position: relative; padding: 0 10% 30px 0; }
+.screen-set .tv-phone { position: absolute; right: 0; bottom: 0; width: 23%; border-width: 5px; border-radius: 24px; }
+@media (max-width: 820px) { .screen-set .tv-phone { right: 0; width: 26%; } }
+.shots-row .photo-slot { height: 479px; }
+@media (max-width: 820px) { .shots-row .photo-slot { height: auto; } }
+
+/* Questions: one arrow on the right that turns */
+.questions summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; list-style: none; }
+.questions summary::-webkit-details-marker { display: none; }
+.questions summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: -5px 4px 0 0; border: solid var(--blue); border-width: 0 3px 3px 0; transform: rotate(45deg); transition: transform 0.15s ease; }
+.questions details[open] summary::after { transform: rotate(-135deg); margin-top: 5px; }
+@media (prefers-reduced-motion: reduce) { .questions summary::after { transition: none; } }
+
+/* Footer */
+.site-footer { font-size: 16px; }
+.site-footer .inner { display: grid; grid-template-columns: 1.1fr 2fr; gap: 40px 56px; padding-top: 48px; padding-bottom: 40px; }
+.foot-brand .brand { display: inline-flex; align-items: center; gap: 12px; }
+.foot-brand img { width: 40px; height: 40px; border-radius: 10px; }
+.foot-brand p { margin-top: 14px; max-width: 30ch; line-height: 1.5; }
+.foot-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.foot-links h2 { font-size: 17px; color: #fff; margin-bottom: 8px; }
+.foot-links a { display: block; width: fit-content; padding: 5px 0; line-height: 1.4; color: #C9D8FF; text-decoration: none; }
+.foot-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.foot-legal { grid-column: 1 / -1; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.2); font-size: 15px; }
+
+@media (max-width: 820px) {
+  .site-header .inner { gap: 8px 12px; padding-top: 12px; padding-bottom: 10px; }
+  .header-button { order: 2; margin-left: auto; font-size: 16px; padding: 6px 14px; }
+  .site-nav { order: 3; margin-left: -8px; gap: 4px; }
+  .site-nav a { font-size: 16px; padding: 6px 8px; }
+  .site-footer .inner { grid-template-columns: 1fr; gap: 30px; padding-top: 38px; }
+}
+@media (max-width: 560px) { .foot-links { grid-template-columns: 1fr 1fr; } }
+
+/* Short pages (get the app, page not found, the school's list): the footer stays at the bottom */
+.short-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.short-page main { flex: 1; width: 100%; }
+.doc .stores { margin-top: 26px; margin-bottom: 26px; }
+.get-now { display: flex; align-items: center; gap: 32px; margin-top: 34px; }
+.get-now img { flex: none; background: #fff; padding: 12px; border: 3px solid var(--navy); border-radius: var(--r-l); }
+@media (max-width: 560px) { .get-now { flex-direction: column; align-items: flex-start; } }
+
+/* On a phone the three pictures of a row lie side by side: swipe, and the next one plays */
+@media (max-width: 820px) {
+  .shots-row { display: flex; gap: 14px; margin-left: -22px; margin-right: -22px; padding: 0 22px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 22px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .shots-row::-webkit-scrollbar { display: none; }
+  .shots-row li { flex: 0 0 min(76%, 290px); scroll-snap-align: center; }
+  .shots-row li:first-child { scroll-snap-align: start; }
+  .shots-row li:last-child { scroll-snap-align: end; }
+  .shots-row .phone { width: 224px; }
+  .shots-row .photo-slot, .shots-row.mixed .pic { height: 466px; }
+  .films-button { margin-top: 14px; }
+  .feature.wide, .feature.wide.flip { grid-template-columns: 1fr; gap: 20px; padding: 22px 0; }
+  .letters .b { display: none; }
+}
+@media (min-width: 700px) and (max-width: 820px) { .shots-row { justify-content: center; } .shots-row li { flex-basis: 224px; } }
+.letters .b { right: 44%; bottom: 22px; }
+.school-features { padding-top: 10px; }

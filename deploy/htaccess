@@ -4,9 +4,16 @@
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresDefault "access plus 10 minutes"
+  ExpiresByType video/mp4 "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType font/woff2 "access plus 1 month"
 </IfModule>
 <IfModule mod_headers.c>
   Header set Cache-Control "max-age=600"
+  # Films, screen pictures and fonts carry a version or never change: keep them for a month.
+  <FilesMatch "\.(mp4|webp|woff2)$">
+    Header set Cache-Control "max-age=2592000"
+  </FilesMatch>
 </IfModule>
 
 RewriteEngine On
@@ -18,6 +25,9 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # www goes to the bare domain.
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+# An address that does not exist.
+ErrorDocument 404 /404.html
 
 # Nothing to list.
 Options -Indexes
