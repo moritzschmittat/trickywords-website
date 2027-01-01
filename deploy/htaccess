@@ -29,5 +29,7 @@ RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 # An address that does not exist.
 ErrorDocument 404 /404.html
 
+AddType application/manifest+json .webmanifest
+
 # Nothing to list.
 Options -Indexes
